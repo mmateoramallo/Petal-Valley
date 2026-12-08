@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="260" viewBox="0 0 240 260">
+  <defs>
+    <linearGradient id="vaseBody" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#fbf6ec"/>
+      <stop offset="55%" stop-color="#efe3ce"/>
+      <stop offset="100%" stop-color="#d7c4a5"/>
+    </linearGradient>
+    <linearGradient id="vaseRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#dfd0b6"/>
+    </linearGradient>
+  </defs>
+  <!-- Soft shadow on wooden workbench -->
+  <ellipse cx="120" cy="242" rx="68" ry="12" fill="#4e311d" opacity="0.18"/>
+  <!-- Delicate ceramic handles -->
+  <path d="M78 135 C48 135 48 182 74 188" fill="none" stroke="#dfd0b6" stroke-width="9" stroke-linecap="round"/>
+  <path d="M78 135 C48 135 48 182 74 188" fill="none" stroke="#8a6b4e" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M162 135 C192 135 192 182 166 188" fill="none" stroke="#cbb696" stroke-width="9" stroke-linecap="round"/>
+  <path d="M162 135 C192 135 192 182 166 188" fill="none" stroke="#8a6b4e" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Main artisanal ceramic body -->
+  <path d="M84 108 C84 124 66 146 66 184 C66 222 86 240 120 240 C154 240 174 222 174 184 C174 146 156 124 156 108 Z"
+        fill="url(#vaseBody)" stroke="#7a5b3e" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Sage ceramic band & botanical leaf motif -->
+  <path d="M68 176 Q120 186 172 176 L171 194 Q120 204 69 194 Z" fill="#9ab88f" opacity="0.55"/>
+  <path d="M104 186 Q112 177 120 186 Q128 195 136 186" fill="none" stroke="#5d8254" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="112" cy="182" rx="4" ry="2.2" transform="rotate(-20 112 182)" fill="#5d8254"/>
+  <ellipse cx="128" cy="190" rx="4" ry="2.2" transform="rotate(20 128 190)" fill="#5d8254"/>
+  <!-- Soft ceramic specular highlight -->
+  <path d="M84 142 C78 162 78 196 88 218" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+  <!-- Flared ceramic neck & rim -->
+  <ellipse cx="120" cy="108" rx="38" ry="9" fill="url(#vaseRim)" stroke="#7a5b3e" stroke-width="3"/>
+  <ellipse cx="120" cy="108" rx="30" ry="5.5" fill="#789476" opacity="0.45"/>
+</svg>

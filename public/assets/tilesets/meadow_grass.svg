@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48" shape-rendering="crispEdges">
+  <!-- Calm layered botanical garden lawn (no noisy random pixels) -->
+  <rect width="48" height="48" fill="#6c9e50"/>
+  <!-- Soft organic grass patches -->
+  <rect x="4" y="6" width="12" height="6" fill="#74a857"/>
+  <rect x="6" y="4" width="8" height="10" fill="#74a857"/>
+  <rect x="28" y="22" width="14" height="8" fill="#65964a"/>
+  <rect x="30" y="20" width="10" height="12" fill="#65964a"/>
+  <rect x="10" y="34" width="12" height="7" fill="#74a857"/>
+  <!-- Subtle grass blade tufts -->
+  <rect x="8" y="14" width="1" height="2" fill="#58873f"/>
+  <rect x="10" y="13" width="1" height="3" fill="#58873f"/>
+  <rect x="36" y="10" width="1" height="3" fill="#58873f"/>
+  <rect x="38" y="11" width="1" height="2" fill="#58873f"/>
+  <rect x="22" y="38" width="1" height="3" fill="#58873f"/>
+  <rect x="24" y="39" width="1" height="2" fill="#58873f"/>
+  <!-- Clover cluster & tiny meadow blossom -->
+  <rect x="15" y="25" width="2" height="2" fill="#84ba64"/>
+  <rect x="17" y="24" width="2" height="2" fill="#8ec46d"/>
+  <rect x="38" y="38" width="3" height="1" fill="#fff8e8"/>
+  <rect x="39" y="37" width="1" height="3" fill="#fff8e8"/>
+  <rect x="39" y="38" width="1" height="1" fill="#f2c14e"/>
+</svg>

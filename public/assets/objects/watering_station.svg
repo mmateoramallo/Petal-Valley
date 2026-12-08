@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="68" viewBox="0 0 32 34" shape-rendering="crispEdges">
+  <!-- Rustic wooden tool pedestal for the watering can -->
+  <rect x="4" y="28" width="24" height="5" fill="#24150b" opacity="0.28"/>
+  <!-- Wooden legs & lower crossbar -->
+  <rect x="6" y="19" width="3" height="12" fill="#5c3b23"/>
+  <rect x="23" y="19" width="3" height="12" fill="#5c3b23"/>
+  <rect x="9" y="25" width="14" height="3" fill="#754d30"/>
+  <!-- Woven linen cloth & wooden top -->
+  <rect x="4" y="11" width="24" height="9" fill="#cfa06d"/>
+  <rect x="4" y="11" width="24" height="2" fill="#e0b584"/>
+  <rect x="4" y="18" width="24" height="3" fill="#8c5e37"/>
+  <rect x="8" y="12" width="16" height="6" fill="#f2e6cf"/>
+  <rect x="9" y="18" width="14" height="2" fill="#d9cbb0"/>
+  <!-- Small coil of garden twine on corner -->
+  <rect x="6" y="14" width="3" height="3" fill="#b08254"/>
+</svg>

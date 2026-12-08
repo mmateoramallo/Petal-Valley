@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="136" viewBox="0 0 22 68" shape-rendering="crispEdges">
+  <!-- Detailed botanical wooden shelf with pots, cloche & trailing vines -->
+  <rect x="2" y="4" width="19" height="62" fill="#24150b" opacity="0.24"/>
+  <rect x="1" y="1" width="19" height="63" fill="#8a5b36"/>
+  <rect x="3" y="3" width="15" height="59" fill="#cfa06d"/>
+  <!-- Shelf dividers -->
+  <rect x="2" y="21" width="17" height="3" fill="#6e4526"/>
+  <rect x="2" y="42" width="17" height="3" fill="#6e4526"/>
+  <!-- Top shelf: terracotta pot + lush fern + trailing vine -->
+  <rect x="7" y="12" width="7" height="8" fill="#c46643"/>
+  <rect x="6" y="11" width="9" height="2" fill="#d97b57"/>
+  <rect x="5" y="5" width="11" height="6" fill="#558c44"/>
+  <rect x="7" y="3" width="7" height="5" fill="#6fa85b"/>
+  <rect x="4" y="11" width="2" height="13" fill="#4f853e"/>
+  <rect x="3" y="18" width="2" height="9" fill="#68a155"/>
+  <!-- Mid shelf: cream ceramic pot & seed jars -->
+  <rect x="5" y="31" width="6" height="9" fill="#efe3ce"/>
+  <rect x="6" y="26" width="4" height="5" fill="#9b72cf"/>
+  <rect x="13" y="33" width="4" height="7" fill="#a9d6e5"/>
+  <rect x="13" y="32" width="4" height="2" fill="#8c5a35"/>
+  <!-- Bottom shelf: terracotta stack & hand trowel -->
+  <rect x="5" y="51" width="7" height="9" fill="#b85b39"/>
+  <rect x="13" y="53" width="5" height="7" fill="#cf724e"/>
+  <rect x="7" y="47" width="7" height="4" fill="#68a155"/>
+</svg>

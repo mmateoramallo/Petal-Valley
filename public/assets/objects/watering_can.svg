@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- Detailed sage & copper watering can sprite -->
+  <rect x="8" y="27" width="14" height="3" fill="#2a1a0e" opacity="0.28"/>
+  <!-- Handle (left) -->
+  <rect x="4" y="12" width="4" height="2" fill="#496e4d"/>
+  <rect x="3" y="14" width="2" height="9" fill="#496e4d"/>
+  <rect x="4" y="22" width="4" height="2" fill="#496e4d"/>
+  <!-- Top arch handle -->
+  <rect x="9" y="7" width="10" height="2" fill="#b5673b"/>
+  <rect x="8" y="9" width="2" height="3" fill="#b5673b"/>
+  <rect x="18" y="9" width="2" height="3" fill="#b5673b"/>
+  <!-- Main cylindrical can body -->
+  <rect x="8" y="12" width="13" height="15" fill="#5e8c63"/>
+  <rect x="9" y="12" width="4" height="15" fill="#73a378"/>
+  <rect x="18" y="12" width="3" height="15" fill="#4b7350"/>
+  <!-- Copper top collar & bottom trim -->
+  <rect x="8" y="11" width="13" height="2" fill="#d18252"/>
+  <rect x="8" y="25" width="13" height="2" fill="#a85c32"/>
+  <!-- Water drop emblem -->
+  <rect x="13" y="17" width="2" height="3" fill="#b8e6ff"/>
+  <rect x="14" y="16" width="1" height="1" fill="#e3f6ff"/>
+  <!-- Spout & brass rose sprinkler -->
+  <rect x="21" y="18" width="3" height="3" fill="#5e8c63"/>
+  <rect x="23" y="15" width="3" height="3" fill="#5e8c63"/>
+  <rect x="25" y="12" width="3" height="3" fill="#c97848"/>
+  <rect x="27" y="10" width="3" height="5" fill="#e39b6b"/>
+  <rect x="29" y="9" width="1" height="7" fill="#f5bd93"/>
+</svg>

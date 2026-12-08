@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { useGardenStore } from '../../stores/useGardenStore.js';
 import { PixelFlowerIcon } from './PixelFlowerIcon.jsx';
+import { QuickSoundButton } from './QuickSoundButton.jsx';
 
 export function GameHUD() {
   const gamePhase = useGameStore((s) => s.gamePhase);
@@ -46,10 +47,13 @@ export function GameHUD() {
           )}
 
           {!isTouchMode && (
-            <div className="pv-hud-topleft">
-              <div className="pv-location-pill">
-                <span>🌿</span>
-                <span>Petal Valley · 🎒 {totalFlowers}</span>
+            <div className="pv-hud-topleft" style={{ pointerEvents: 'auto' }}>
+              <div className="pv-hud-top-row">
+                <div className="pv-location-pill">
+                  <span>🌿</span>
+                  <span>Petal Valley · 🎒 {totalFlowers}</span>
+                </div>
+                <QuickSoundButton compact />
               </div>
               {wateringCanOwned && (
                 <div className={`pv-tool-pill ${isWateringCanEquipped ? '' : 'is-stowed'}`}>

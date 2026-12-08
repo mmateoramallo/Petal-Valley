@@ -8,7 +8,10 @@
 - **Fase 2**: Jardinería, inventario persistente, ramos, regalos compartibles y controles móviles *(Completada)*
 - **Fase 3**: Rediseño 2D RPG, animaciones, audio procedural, estabilidad WebGL2 y acceso LAN *(Completada)*
 - **Fase 4**: Dirección artística 2D detallada, spritesheet multi-frame, taller de ramos en 4 pasos, formato de regalo v2 y **Lirio Araña Rojo** (*Lycoris radiata*) *(Completada)*
-- **Fase 4.1**: Rediseño artístico integral 2D (activos externos en `public/assets/`, muro oblicuo con ventanales, estación de regadera accesible, exhibición de flor recolectada) y nuevo **Taller Botánico** de pantalla completa *(Implementada · Pendiente de revisión visual)*
+- **Fase 4.1**: Rediseño artístico integral 2D (activos externos en `public/assets/`, muro oblicuo con ventanales, estación de regadera accesible, exhibición de flor recolectada) y nuevo **Taller Botánico** de pantalla completa *(Completada)*
+- **Fase 4.2**: Corrección responsive horizontal/vertical del Taller Botánico y compatibilidad de audio en iOS *(Completada)*
+- **Fase 5**: Proporciones finales del Taller Botánico, formato de regalos compacto v3, experiencia de regalo en 5 etapas y preparación para despliegue en Cloudflare Pages *(Completada)*
+- **Fase 5.1**: Ampliación de variedad floral (+50% flores por cantero, 38 plantas totales) con **Crisantemo Coral** (`chrysanthemum`) y **Lirio Blanco** (`white_lily`) *(Completada)*
 
 ## Instalación y ejecución
 
@@ -38,6 +41,8 @@ npm run build
 4. **Girasol Alegre** (`sunflower`)
 5. **Lavanda Aromática** (`lavender`)
 6. **Lirio Araña Rojo** (`red_spider_lily` · *Lycoris radiata*)
+7. **Crisantemo Coral** (`chrysanthemum` · *Chrysanthemum morifolium*)
+8. **Lirio Blanco** (`white_lily` · *Lilium candidum*)
 
 ## Documentación
 
@@ -46,3 +51,4 @@ npm run build
 - [Roadmap](docs/ROADMAP.md)
 - [Recursos y licencias](docs/ASSETS.md)
 - [Registro de desarrollo](docs/DEVELOPMENT_LOG.md)
+- [Guía de despliegue (Cloudflare Pages)](docs/DEPLOYMENT.md)

@@ -110,7 +110,7 @@ export function BouquetPreview({
           <g className="pv-vase-anim">
             <ellipse cx="120" cy="240" rx="64" ry="11" fill="#4e311d" opacity="0.18" />
             {/* Vase interior dark opening */}
-            <ellipse cx="120" cy="128" rx="35" ry="8" fill="#5e785c" />
+            <ellipse cx="120" cy="144" rx="33" ry="7" fill="#5e785c" />
           </g>
         )}
       </svg>
@@ -120,14 +120,14 @@ export function BouquetPreview({
         {sortedItems.length === 0 ? (
           <div className="pv-bouquet-empty">
             <span>🌿</span>
-            <p>Toca o arrastra flores hacia el jarrón</p>
+            <p>Toca o arrastra flores aquí</p>
           </div>
         ) : (
           sortedItems.map((flower, idx) => {
             const isSelected = interactive && selectedUid === flower.uid;
             // Constrain horizontal spread gently so stems always enter the vase/wrapper mouth
-            const pxX = (flower.x || 0) * (size * 0.27);
-            const pxY = (flower.y || 0) * (size * 0.19);
+            const pxX = (flower.x || 0) * (size * 0.28);
+            const pxY = (flower.y || 0) * (size * 0.2);
             const flScale = flower.scale || 1;
             const flRot = flower.rotation || 0;
 
@@ -148,7 +148,7 @@ export function BouquetPreview({
               >
                 <FloralIllustration
                   species={flower.type}
-                  size={Math.round(size * 0.27)}
+                  size={Math.round(size * 0.28)}
                 />
               </div>
             );
@@ -267,69 +267,69 @@ export function BouquetPreview({
           <g className="pv-vase-anim">
             {/* Ceramic handles */}
             <path
-              d="M82 148 C56 148 56 192 80 198"
+              d="M86 160 C62 160 62 198 84 204"
               fill="none"
               stroke="#dfd0b6"
-              strokeWidth="8"
+              strokeWidth="7.5"
               strokeLinecap="round"
             />
             <path
-              d="M82 148 C56 148 56 192 80 198"
+              d="M86 160 C62 160 62 198 84 204"
               fill="none"
               stroke="#7a5b3e"
-              strokeWidth="2.4"
+              strokeWidth="2.2"
               strokeLinecap="round"
             />
             <path
-              d="M158 148 C184 148 184 192 160 198"
+              d="M154 160 C178 160 178 198 156 204"
               fill="none"
               stroke="#cbb696"
-              strokeWidth="8"
+              strokeWidth="7.5"
               strokeLinecap="round"
             />
             <path
-              d="M158 148 C184 148 184 192 160 198"
+              d="M154 160 C178 160 178 198 156 204"
               fill="none"
               stroke="#7a5b3e"
-              strokeWidth="2.4"
+              strokeWidth="2.2"
               strokeLinecap="round"
             />
-            {/* Glazed ceramic vase body */}
+            {/* Glazed ceramic vase body (balanced height so flowers stand tall above it) */}
             <path
-              d="M85 128 C85 142 70 162 70 194 C70 226 88 240 120 240 C152 240 170 226 170 194 C170 162 155 142 155 128 Q120 136 85 128 Z"
+              d="M88 144 C88 156 74 172 74 200 C74 228 90 242 120 242 C150 242 166 228 166 200 C166 172 152 156 152 144 Q120 152 88 144 Z"
               fill="#f3ead8"
               stroke="#7a5b3e"
-              strokeWidth="3"
+              strokeWidth="2.8"
               strokeLinejoin="round"
             />
             {/* Hand-painted sage botanical band */}
             <path
-              d="M72 186 Q120 196 168 186 L167 202 Q120 212 73 202 Z"
+              d="M76 194 Q120 203 164 194 L163 208 Q120 217 77 208 Z"
               fill="#9ab88f"
               opacity="0.55"
             />
             <path
-              d="M104 195 Q112 187 120 195 Q128 203 136 195"
+              d="M104 202 Q112 195 120 202 Q128 209 136 202"
               fill="none"
               stroke="#557a4c"
-              strokeWidth="2.4"
+              strokeWidth="2.2"
               strokeLinecap="round"
             />
             {/* Ceramic glaze highlight */}
             <path
-              d="M86 154 C80 172 80 202 90 222"
+              d="M89 166 C84 182 84 208 93 226"
               fill="none"
               stroke="#ffffff"
-              strokeWidth="4.5"
+              strokeWidth="4"
               strokeLinecap="round"
               opacity="0.65"
             />
             {/* Front ceramic lip */}
             <path
-              d="M83 128 Q120 138 157 128"
+              d="M86 144 Q120 154 154 144"
               fill="none"
               stroke="#7a5b3e"
-              strokeWidth="3.2"
+              strokeWidth="3"
               strokeLinecap="round"
             />
           </g>

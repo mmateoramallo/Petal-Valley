@@ -1857,3 +1857,602 @@ body,
 .pv-reduce-motion .pv-bow-anim {
   animation: none !important;
 }
+
+/* Phase 4.2: Quick Sound Button, Audio Diagnostics & 3-Mode Responsive Workshop */
+html,
+body,
+#root,
+.pv-app {
+  width: 100%;
+  height: 100svh;
+  height: 100dvh;
+}
+
+.pv-hud-top-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pv-quick-sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pv-quick-sound-btn.is-needs-unlock {
+  background: #ffe399;
+  border-color: #9e6b1b;
+  color: #4a2e08;
+}
+
+.pv-audio-diag-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.pv-audio-diag-panel {
+  padding: 10px 12px;
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  color: #f6f3e8;
+  background: rgba(34, 24, 14, 0.9);
+  border: 2px solid #8c6137;
+  border-radius: 8px;
+}
+
+/* Crucial flex/grid min-size resets to prevent clipping */
+.pv-workshop-body,
+.pv-composition-workspace,
+.pv-botanical-catalog,
+.pv-craft-panel {
+  min-height: 0;
+  min-width: 0;
+}
+
+.pv-composition-workspace {
+  overflow: hidden;
+  padding: 10px 14px;
+  gap: 8px;
+}
+
+.pv-stage-fit-box {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pv-workspace-cta {
+  flex-shrink: 0;
+}
+
+/* =====================================================================
+   LAYOUT 2: MOBILE PORTRAIT (max-width: 767px & portrait)
+   ===================================================================== */
+@media (max-width: 767px) and (orientation: portrait) {
+  .pv-workshop-backdrop {
+    padding: 0;
+  }
+
+  .pv-workshop-shell {
+    width: 100vw;
+    height: 100svh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    border: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  .pv-workshop-topbar {
+    padding: 8px 12px;
+  }
+
+  .pv-workshop-emblem {
+    width: 30px;
+    height: 30px;
+    font-size: 1rem;
+  }
+
+  .pv-workshop-title {
+    font-size: 1rem;
+  }
+
+  .pv-workshop-step1 {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .pv-botanical-catalog {
+    flex: 0 0 auto;
+    max-height: 146px;
+    padding: 8px 10px;
+    border-right: none;
+    border-top: 2px solid #d9c39e;
+    overflow: hidden;
+  }
+
+  .pv-catalog-header {
+    margin-bottom: 6px;
+    font-size: 0.82rem;
+  }
+
+  .pv-botanical-cards {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pv-botanical-card {
+    min-width: 82px;
+    padding: 6px 6px 5px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    touch-action: pan-x;
+  }
+
+  .pv-card-art {
+    height: 54px;
+  }
+
+  .pv-card-name {
+    font-size: 0.74rem;
+  }
+
+  .pv-workshop-split {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .pv-workshop-split .pv-composition-workspace {
+    flex: 0 0 auto;
+    min-height: 220px;
+    max-height: 44dvh;
+  }
+
+  .pv-craft-panel {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    border-left: none;
+    border-top: 2px solid #d9c39e;
+    padding: 14px 16px;
+    overflow-y: auto;
+  }
+
+  .pv-btn-compact-mobile {
+    padding: 9px 18px;
+    font-size: 0.94rem;
+  }
+}
+
+/* =====================================================================
+   LAYOUT 3: MOBILE LANDSCAPE & SHORT VIEWPORTS (max-height: 540px)
+   Left compact scrollable catalog (~28% width) + Right protagonist stage
+   ===================================================================== */
+@media ((orientation: landscape) and (max-height: 540px)), (max-height: 500px) {
+  .pv-workshop-backdrop {
+    padding: 0;
+  }
+
+  .pv-workshop-shell {
+    width: 100vw;
+    height: 100svh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    border: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  .pv-workshop-topbar {
+    padding: 5px 12px;
+    gap: 8px;
+  }
+
+  .pv-workshop-emblem {
+    display: none;
+  }
+
+  .pv-workshop-brand-text {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .pv-workshop-title {
+    font-size: 0.96rem;
+  }
+
+  .pv-workshop-steps {
+    margin-top: 0;
+    gap: 4px;
+  }
+
+  .pv-step-chip {
+    padding: 1px 8px;
+    font-size: 0.72rem;
+  }
+
+  .pv-icon-tool {
+    width: 30px;
+    height: 30px;
+    font-size: 0.9rem;
+    border-radius: 8px;
+  }
+
+  /* Step 1: Lateral left catalog (~28%) + Right protagonist composition stage */
+  .pv-workshop-step1 {
+    display: grid !important;
+    grid-template-columns: clamp(178px, 29%, 250px) 1fr !important;
+  }
+
+  .pv-botanical-catalog {
+    max-height: none;
+    height: 100%;
+    padding: 8px;
+    border-top: none;
+    border-right: 2px solid #d9c39e;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pv-catalog-header {
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+  }
+
+  .pv-botanical-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    overflow-x: visible;
+  }
+
+  .pv-botanical-card {
+    min-width: 0;
+    padding: 5px 4px;
+    border-radius: 10px;
+  }
+
+  .pv-card-art {
+    height: 46px;
+  }
+
+  .pv-card-name {
+    font-size: 0.7rem;
+  }
+
+  .pv-card-stock {
+    font-size: 0.68rem;
+    padding: 0 6px;
+  }
+
+  .pv-composition-workspace {
+    padding: 6px 10px;
+    gap: 5px;
+  }
+
+  .pv-floating-flower-tools {
+    padding: 3px 8px;
+    gap: 4px;
+  }
+
+  .pv-mini-icon-btn {
+    width: 26px;
+    height: 26px;
+    font-size: 0.82rem;
+  }
+
+  .pv-btn-compact-mobile {
+    padding: 7px 16px;
+    font-size: 0.86rem;
+  }
+
+  /* Steps 2, 3, 4: Side-by-side 2-column with internal scroll for right craft/card panel */
+  .pv-workshop-split {
+    display: grid !important;
+    grid-template-columns: 0.92fr 1.08fr !important;
+    overflow: hidden;
+  }
+
+  .pv-craft-panel {
+    justify-content: flex-start;
+    padding: 10px 14px;
+    gap: 8px;
+    border-top: none;
+    border-left: 2px solid #d9c39e;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pv-stationery-card {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+
+  .pv-stationery-field textarea {
+    min-height: 44px;
+  }
+
+  .pv-craft-nav {
+    margin-top: 4px;
+  }
+}
+
+/* =====================================================================
+   PHASE 5: PROPORTION FIXES & 5-STAGE GIFT EXPERIENCE
+   ===================================================================== */
+
+/* Fix 1: Ensure portrait composition workspace fills all available height */
+.pv-workshop-step1 .pv-composition-workspace {
+  flex: 1 1 auto;
+  height: 100%;
+  justify-content: space-between;
+}
+
+/* Fix 2: Keep empty-state prompt cleanly above the ceramic vase rim */
+.pv-bouquet-empty {
+  align-self: flex-start;
+  margin-top: 4%;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+}
+
+/* Fix 3: Never clip botanical illustrations inside catalog cards */
+.pv-card-art {
+  overflow: visible;
+  padding: 2px 0;
+}
+
+.pv-card-art svg {
+  max-height: 100%;
+  width: auto;
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .pv-botanical-catalog {
+    max-height: 158px;
+  }
+  .pv-card-art {
+    height: 62px;
+  }
+}
+
+/* 5-Stage Recipient Gift Experience */
+.pv-gift-experience {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(54px, calc(env(safe-area-inset-top) + 46px))
+    max(16px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 250, 232, 0.85), transparent 50%),
+    linear-gradient(180deg, #d4edf7 0%, #f5ebd5 55%, #e7f0dc 100%);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.pv-gift-topbar {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.pv-gift-topbar > * {
+  pointer-events: auto;
+}
+
+.pv-gift-brand {
+  padding: 6px 14px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--pv-wood-dark);
+  background: rgba(251, 244, 228, 0.9);
+  border: 2px solid var(--pv-wood-dark);
+  border-radius: 999px;
+}
+
+.pv-gift-ambient-petals {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding-top: 12vh;
+  opacity: 0.45;
+  font-size: 1.35rem;
+  z-index: 0;
+}
+
+.pv-gift-ambient-petals span {
+  animation: pvFloatPetal 6s ease-in-out infinite;
+}
+
+.pv-gift-ambient-petals span:nth-child(2n) {
+  animation-delay: 1.6s;
+}
+
+.pv-gift-ambient-petals span:nth-child(3n) {
+  animation-delay: 3.1s;
+}
+
+@keyframes pvFloatPetal {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(18px) rotate(12deg);
+  }
+}
+
+.pv-gift-stage-card {
+  position: relative;
+  z-index: 2;
+  max-width: 450px;
+  width: 100%;
+  padding: 30px 26px;
+  text-align: center;
+  animation: pvModalPop 0.35s ease-out;
+}
+
+.pv-sealed-envelope-art {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0 14px;
+  animation: pvFloatPetal 4.2s ease-in-out infinite;
+}
+
+.pv-gift-headline {
+  font-size: 1.65rem;
+  line-height: 1.2;
+  color: var(--pv-wood-dark);
+  margin-bottom: 8px;
+}
+
+.pv-gift-subline {
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: var(--pv-text-muted);
+  margin-bottom: 22px;
+}
+
+.pv-btn-gift-open {
+  font-size: 1.12rem;
+  padding: 13px 30px;
+}
+
+/* Stages 2..5 Reveal Layout */
+.pv-gift-reveal-layout {
+  position: relative;
+  z-index: 2;
+  width: min(960px, 100%);
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.pv-gift-reveal-layout.has-dedication {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 24px;
+}
+
+.pv-gift-bouquet-pane {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.pv-gift-stage-box {
+  width: min(410px, 90vw);
+  height: min(410px, 52dvh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pv-gift-bouquet-pop {
+  animation: pvGiftBloom 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pvGiftBloom {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pv-gift-dedication-pane {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: pvModalPop 0.35s ease-out;
+}
+
+.pv-gift-note-card {
+  padding: 22px 22px 18px;
+  text-align: center;
+}
+
+.pv-gift-continue-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pv-gift-secondary-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .pv-gift-reveal-layout.has-dedication {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pv-gift-stage-box {
+    height: min(320px, 42dvh);
+  }
+}
+
+@media ((orientation: landscape) and (max-height: 540px)), (max-height: 500px) {
+  .pv-gift-stage-box {
+    width: min(290px, 44vw);
+    height: min(260px, 60dvh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-gift-ambient-petals span,
+  .pv-sealed-envelope-art,
+  .pv-gift-bouquet-pop {
+    animation: none !important;
+  }
+}

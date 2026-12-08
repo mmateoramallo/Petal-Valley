@@ -99,6 +99,25 @@ export function PixelFlowerIcon({ species = 'rose', size = 40, stage = 'mature' 
           <rect x="11" y="5" width="2" height="2" fill="#ffe066" />
         </>
       )}
+
+      {stage !== 'sprout' && species === 'chrysanthemum' && (
+        <>
+          <rect x="5" y="4" width="14" height="8" fill="#c7523e" />
+          <rect x="6" y="3" width="12" height="9" fill="#e87a64" />
+          <rect x="8" y="4" width="8" height="6" fill="#f7a58f" />
+          <rect x="10" y="5" width="4" height="3" fill="#ffd8c2" />
+        </>
+      )}
+
+      {stage !== 'sprout' && species === 'white_lily' && (
+        <>
+          <rect x="10" y="1" width="4" height="11" fill="#f2ece0" />
+          <rect x="4" y="5" width="16" height="4" fill="#f2ece0" />
+          <rect x="7" y="3" width="10" height="7" fill="#ffffff" />
+          <rect x="10" y="6" width="4" height="3" fill="#dce8b5" />
+          <rect x="11" y="4" width="2" height="2" fill="#f2c14e" />
+        </>
+      )}
     </svg>
   );
 }

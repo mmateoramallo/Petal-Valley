@@ -8,10 +8,12 @@ export function AudioSettingsModal() {
   const reduceAnimations = useGameStore((s) => s.reduceAnimations);
   const setReduceAnimations = useGameStore((s) => s.setReduceAnimations);
 
-  const [prefs, setPrefs] = useState(() => audioManager.getPrefs());
+  const [status, setStatus] = useState(() => audioManager.getStatus());
+  const [showDiag, setShowDiag] = useState(false);
 
   useEffect(() => {
-    return audioManager.subscribe((next) => setPrefs(next));
+    setStatus(audioManager.getStatus());
+    return audioManager.subscribe((next) => setStatus(next));
   }, []);
 
   if (activeModal !== 'audio') return null;
@@ -23,7 +25,7 @@ export function AudioSettingsModal() {
 
   return (
     <div className="pv-overlay pv-modal-overlay" role="dialog" aria-label="Configuración de audio y accesibilidad">
-      <div className="pv-panel pv-modal-card" style={{ maxWidth: 460 }}>
+      <div className="pv-panel pv-modal-card" style={{ maxWidth: 470 }}>
         <div className="pv-modal-header">
           <div>
             <span className="pv-badge">Opciones</span>
@@ -35,38 +37,51 @@ export function AudioSettingsModal() {
         </div>
 
         <div className="pv-audio-controls">
+          {status.needsUnlock && (
+            <button
+              type="button"
+              className="pv-btn pv-btn-sm"
+              onClick={() => {
+                audioManager.unlock();
+                audioManager.playSfx('bouquet');
+              }}
+            >
+              🔈 Tocar para activar el sonido
+            </button>
+          )}
+
           <label className="pv-slider-row">
-            <span>🎵 Música relajante ({Math.round(prefs.musicVolume * 100)}%)</span>
+            <span>🎵 Música relajante ({Math.round(status.musicVolume * 100)}%)</span>
             <input
               type="range"
               min="0"
               max="1"
               step="0.05"
-              value={prefs.musicVolume}
+              value={status.musicVolume}
               onChange={(e) => updatePref('musicVolume', Number(e.target.value))}
             />
           </label>
 
           <label className="pv-slider-row">
-            <span>🌿 Ambiente de jardín ({Math.round(prefs.ambientVolume * 100)}%)</span>
+            <span>🌿 Ambiente de jardín ({Math.round(status.ambientVolume * 100)}%)</span>
             <input
               type="range"
               min="0"
               max="1"
               step="0.05"
-              value={prefs.ambientVolume}
+              value={status.ambientVolume}
               onChange={(e) => updatePref('ambientVolume', Number(e.target.value))}
             />
           </label>
 
           <label className="pv-slider-row">
-            <span>✨ Efectos de sonido ({Math.round(prefs.sfxVolume * 100)}%)</span>
+            <span>✨ Efectos de sonido ({Math.round(status.sfxVolume * 100)}%)</span>
             <input
               type="range"
               min="0"
               max="1"
               step="0.05"
-              value={prefs.sfxVolume}
+              value={status.sfxVolume}
               onChange={(e) => updatePref('sfxVolume', Number(e.target.value))}
             />
           </label>
@@ -74,7 +89,7 @@ export function AudioSettingsModal() {
           <label className="pv-checkbox-row">
             <input
               type="checkbox"
-              checked={prefs.muted}
+              checked={status.muted}
               onChange={(e) => updatePref('muted', e.target.checked)}
             />
             <span>Silenciar todo el audio</span>
@@ -88,9 +103,45 @@ export function AudioSettingsModal() {
             />
             <span>Reducir animaciones y movimiento de cámara</span>
           </label>
+
+          {import.meta.env.DEV && (
+            <div className="pv-audio-diag-wrap">
+              <button
+                type="button"
+                className="pv-btn pv-btn-secondary pv-btn-sm"
+                onClick={() => setShowDiag((v) => !v)}
+              >
+                {showDiag ? 'Ocultar diagnóstico de audio' : '🔍 Diagnóstico de audio (Dev)'}
+              </button>
+              {showDiag && (
+                <div className="pv-audio-diag-panel">
+                  <div>AudioContext: <strong>{status.contextState}</strong></div>
+                  <div>Último resume(): <strong>{status.lastResumeResult}</strong></div>
+                  <div>Música: <strong>{status.musicActive ? 'Activa' : 'Inactiva'}</strong></div>
+                  <div>Silenciado: <strong>{status.muted ? 'Sí' : 'No'}</strong></div>
+                  <div>
+                    Volúmenes: M {Math.round(status.musicVolume * 100)}% · A{' '}
+                    {Math.round(status.ambientVolume * 100)}% · E{' '}
+                    {Math.round(status.sfxVolume * 100)}%
+                  </div>
+                  <div>Último error: <strong>{status.lastError || 'Ninguno'}</strong></div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        <div className="pv-modal-footer-right" style={{ marginTop: 18, justifyContent: 'flex-end' }}>
+        <div className="pv-modal-footer-right" style={{ marginTop: 18, justifyContent: 'space-between' }}>
+          <button
+            type="button"
+            className="pv-btn pv-btn-secondary pv-btn-sm"
+            onClick={() => {
+              audioManager.unlock();
+              audioManager.playSfx('bouquet');
+            }}
+          >
+            🔔 Probar sonido
+          </button>
           <button type="button" className="pv-btn" onClick={closeModal}>
             Listo
           </button>

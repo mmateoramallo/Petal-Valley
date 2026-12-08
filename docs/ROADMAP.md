@@ -8,7 +8,13 @@
   - **4D**: Taller de ramos en 4 pasos con arrastre Pointer Events, rotación, escala, profundidad, deshacer/rehacer y controles accesibles.
   - **4E**: Nueva especie **Lirio Araña Rojo** (*Lycoris radiata*) con migración segura sin pérdida de progreso.
   - **4F/4G**: Formato de regalo v2 compatible con v1, `GiftView.jsx` actualizado, audio integrado y 34 pruebas unitarias.
-- **Fase 4.1 — Rediseño artístico integral y corrección de experiencia visual** *(Completada en código · Pendiente de aprobación visual manual)*
-  - **4.1A/B**: Sprites y tilesets externos en `public/assets/`, muro norte oblicuo con ventanales y plantas colgantes, mariposas y polen ambiental.
-  - **4.1C**: Estación de regadera accesible, corrección de alcance/visibilidad del Lirio Araña Rojo y animación de recolección mostrando la especie recolectada (~900ms).
-  - **4.1D/E**: Taller Botánico de pantalla completa con tarjetas ilustradas, arrastre al jarrón cerámico, transición animada de envoltorio/moño, tarjeta de papelería y 37 pruebas unitarias.
+- **Fase 4.1 — Rediseño artístico integral y corrección de experiencia visual** *(Completada)*
+- **Fase 4.2 — Corrección responsive y compatibilidad de audio en iOS** *(Completada)*
+- **Fase 5 — Ajustes finales, experiencia de regalo y preparación para producción** *(Completada)*
+- **Fase 5.1 — Ampliación de variedad floral** *(Completada · Listo para despliegue en Cloudflare Pages)*
+  - +50% de flores por cantero (38 plantas distribuidas equilibradamente en 6 jardineras).
+  - Dos nuevas especies (`chrysanthemum` y `white_lily`) en 2D, 3D, inventario, Taller Botánico y regalos v3 manteniendo los índices `0..5` intactos.
+  - Proporciones del Taller Botánico corregidas en vertical y horizontal, texto vacío sin superposición y tarjetas del catálogo sin recortes.
+  - Códec de regalos compacto v3 (retrocompatible con v1 y v2) con protección contra enlaces manipulados o sobredimensionados.
+  - Experiencia del destinatario rediseñada en 5 etapas (`GiftView.jsx`) sin cargar motores 2D/3D.
+  - Metadatos Open Graph, favicon, vista previa social y documentación lista para Cloudflare Pages (`docs/DEPLOYMENT.md`).

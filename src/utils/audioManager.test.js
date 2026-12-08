@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUDIO_STORAGE_KEY,
+  audioManager,
   loadAudioPrefs,
   saveAudioPrefs,
 } from './audioManager.js';
@@ -13,7 +14,7 @@ function createMemoryStorage() {
   };
 }
 
-describe('audioManager preferences persistence', () => {
+describe('audioManager preferences & status', () => {
   it('saves, loads, and clamps audio preferences', () => {
     const storage = createMemoryStorage();
     saveAudioPrefs(
@@ -35,5 +36,13 @@ describe('audioManager preferences persistence', () => {
     const loaded = loadAudioPrefs(storage);
     expect(loaded.muted).toBe(false);
     expect(loaded.musicVolume).toBeGreaterThan(0);
+  });
+
+  it('reports needsUnlock and diagnostics fields before AudioContext is unlocked', () => {
+    const status = audioManager.getStatus();
+    expect(status.contextState).toBe('uninitialized');
+    expect(status.needsUnlock).toBe(true);
+    expect(status.lastResumeResult).toBeDefined();
+    expect(status.musicActive).toBe(false);
   });
 });

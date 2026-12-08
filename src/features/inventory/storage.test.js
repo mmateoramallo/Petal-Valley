@@ -57,6 +57,10 @@ describe('inventory storage persistence', () => {
     expect(migrated).not.toBeNull();
     expect(migrated.inventory.rose).toBe(7);
     expect(migrated.inventory.red_spider_lily).toBe(0);
+    expect(migrated.inventory.chrysanthemum).toBe(0);
+    expect(migrated.inventory.white_lily).toBe(0);
     expect(migrated.plants['pl2-f5'].species).toBe('red_spider_lily');
+    expect(migrated.plants['pl1-f5'].species).toBe('chrysanthemum');
+    expect(migrated.plants['pr1-f5'].species).toBe('white_lily');
   });
 });

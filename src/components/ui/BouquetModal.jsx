@@ -42,25 +42,39 @@ export function BouquetModal() {
   const [craftedLink, setCraftedLink] = useState('');
   const [copied, setCopied] = useState(false);
 
-  // Responsive stage size + drag-from-catalog state
-  const [stageSize, setStageSize] = useState(380);
-  const [catalogDrag, setCatalogDrag] = useState(null); // { species, x, y, moved }
+  // Dynamic ResizeObserver measurement of the actual available composition box
+  const stageSlotRef = useRef(null);
+  const [stageSize, setStageSize] = useState(280);
+  const [catalogDrag, setCatalogDrag] = useState(null);
   const catalogDragRef = useRef(null);
 
   useEffect(() => {
-    const computeSize = () => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      if (vw < 768) {
-        setStageSize(Math.max(250, Math.min(vw - 36, vh - 300, 360)));
-      } else {
-        setStageSize(Math.max(330, Math.min(vh - 210, 440)));
-      }
+    if (activeModal !== 'bouquet') return undefined;
+    const el = stageSlotRef.current;
+    if (!el) return undefined;
+
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const fit = Math.floor(Math.min(rect.width - 4, rect.height - 4));
+      setStageSize(Math.max(160, Math.min(500, fit)));
     };
-    computeSize();
-    window.addEventListener('resize', computeSize);
-    return () => window.removeEventListener('resize', computeSize);
-  }, []);
+
+    measure();
+    let observer = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(measure);
+      observer.observe(el);
+    }
+    window.addEventListener('resize', measure);
+    window.addEventListener('orientationchange', measure);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('orientationchange', measure);
+    };
+  }, [activeModal, step, selectedUid]);
 
   const summary = useMemo(() => summarizeFlowerCounts(items), [items]);
   const selectedFlower = useMemo(
@@ -92,7 +106,6 @@ export function BouquetModal() {
     audioManager.playSfx('paper');
   };
 
-  // Drag-or-tap from botanical catalog card
   const handleCardPointerDown = (e, species, remaining) => {
     if (remaining <= 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -117,7 +130,7 @@ export function BouquetModal() {
       ...drag,
       x: e.clientX,
       y: e.clientY,
-      moved: drag.moved || dist > 10,
+      moved: drag.moved || dist > 12,
     };
     catalogDragRef.current = next;
     if (next.moved) {
@@ -132,12 +145,10 @@ export function BouquetModal() {
     setCatalogDrag(null);
 
     if (!drag.moved) {
-      // Simple tap/click on card adds flower cleanly
       addFlowerAt(drag.species);
       return;
     }
 
-    // Check if dropped inside the bouquet stage
     const stageEl = document.querySelector('[data-bouquet-stage="true"]');
     if (stageEl) {
       const rect = stageEl.getBoundingClientRect();
@@ -256,7 +267,7 @@ export function BouquetModal() {
         return;
       }
     } catch {
-      // Manual fallback below
+      // Fallback below
     }
     const input = document.getElementById('pv-gift-link-input');
     if (input) {
@@ -268,16 +279,21 @@ export function BouquetModal() {
   };
 
   const handleShare = async () => {
-    if (!craftedLink || !navigator.share) return;
-    try {
-      await navigator.share({
-        title: 'Un ramo artesanal de Petal Valley para ti',
-        text: `${sender || 'Alguien especial'} diseñó un ramo floral para ti 💐`,
-        url: craftedLink,
-      });
-    } catch {
-      // Cancelled
+    if (!craftedLink) return;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'Un ramo artesanal de Petal Valley para ti',
+          text: `${sender || 'Alguien especial'} diseñó un ramo floral para ti 💐`,
+          url: craftedLink,
+        });
+        return;
+      } catch {
+        // User cancelled share sheet; do not show an error
+        return;
+      }
     }
+    await handleCopy();
   };
 
   const handleClose = () => {
@@ -295,17 +311,17 @@ export function BouquetModal() {
   return (
     <div className="pv-workshop-backdrop" role="dialog" aria-label="Taller artesanal de ramos">
       <div className="pv-workshop-shell">
-        {/* Discrete Top Artisanal Header */}
+        {/* Compact Top Artisanal Header */}
         <header className="pv-workshop-topbar">
           <div className="pv-workshop-brand">
             <span className="pv-workshop-emblem">✿</span>
-            <div>
+            <div className="pv-workshop-brand-text">
               <h2 className="pv-workshop-title">Taller Botánico</h2>
               <div className="pv-workshop-steps">
                 {[
                   [1, '1. Jarrón'],
-                  [2, '2. Envoltorio'],
-                  [3, '3. Dedicatoria'],
+                  [2, '2. Papel'],
+                  [3, '3. Tarjeta'],
                   [4, '4. Regalo'],
                 ].map(([num, label]) => (
                   <button
@@ -373,15 +389,14 @@ export function BouquetModal() {
           </div>
         </header>
 
-        {/* STEP 1: FULL-WORKSPACE COMPOSITION & VISUAL CARD CATALOG */}
+        {/* STEP 1: COMPOSITION */}
         {step === 1 && (
           <div className="pv-workshop-body pv-workshop-step1">
-            {/* Visual Botanical Cards (Left column on desktop, bottom horizontal tray on mobile) */}
             <aside className="pv-botanical-catalog" aria-label="Catálogo de flores recolectadas">
               <div className="pv-catalog-header">
-                <span>Flores en tu cesta</span>
+                <span>Tu cesta</span>
                 <small>
-                  {items.length}/{GIFT_LIMITS.maxTotalFlowers} en el ramo
+                  {items.length}/{GIFT_LIMITS.maxTotalFlowers}
                 </small>
               </div>
               <div className="pv-botanical-cards">
@@ -413,11 +428,11 @@ export function BouquetModal() {
                       }}
                     >
                       <div className="pv-card-art">
-                        <FloralIllustration species={sp.id} size={52} />
+                        <FloralIllustration species={sp.id} size={46} />
                       </div>
                       <div className="pv-card-name">{sp.shortName}</div>
                       <span className={`pv-card-stock ${isOut ? 'is-zero' : ''}`}>
-                        {isOut ? 'Agotada' : `×${remaining}`}
+                        {isOut ? '0' : `×${remaining}`}
                       </span>
                     </div>
                   );
@@ -425,9 +440,7 @@ export function BouquetModal() {
               </div>
             </aside>
 
-            {/* Protagonist Central Composition Stage */}
             <section className="pv-composition-workspace">
-              {/* Discrete floating icon bar ONLY when a flower is selected */}
               {selectedFlower && (
                 <div className="pv-floating-flower-tools" role="toolbar" aria-label="Ajustar flor seleccionada">
                   <span className="pv-selected-chip">
@@ -492,24 +505,26 @@ export function BouquetModal() {
                 </div>
               )}
 
-              <BouquetPreview
-                items={items}
-                wrapping={wrapping}
-                ribbon={ribbon}
-                showWrap={false}
-                interactive
-                selectedUid={selectedUid}
-                onSelectFlower={setSelectedUid}
-                onMoveFlower={handleMoveFlower}
-                size={stageSize}
-              />
+              <div ref={stageSlotRef} className="pv-stage-fit-box">
+                <BouquetPreview
+                  items={items}
+                  wrapping={wrapping}
+                  ribbon={ribbon}
+                  showWrap={false}
+                  interactive
+                  selectedUid={selectedUid}
+                  onSelectFlower={setSelectedUid}
+                  onMoveFlower={handleMoveFlower}
+                  size={stageSize}
+                />
+              </div>
 
               {errorMsg && <div className="pv-error-banner">{errorMsg}</div>}
 
               <div className="pv-workspace-cta">
                 <button
                   type="button"
-                  className="pv-btn"
+                  className="pv-btn pv-btn-compact-mobile"
                   disabled={items.length === 0}
                   onClick={() => {
                     setSelectedUid(null);
@@ -524,17 +539,19 @@ export function BouquetModal() {
           </div>
         )}
 
-        {/* STEP 2: ARTISANAL WRAPPING PAPER & SATIN RIBBON */}
+        {/* STEP 2: WRAPPING & RIBBON */}
         {step === 2 && (
           <div className="pv-workshop-body pv-workshop-split">
             <section className="pv-composition-workspace">
-              <BouquetPreview
-                items={items}
-                wrapping={wrapping}
-                ribbon={ribbon}
-                showWrap
-                size={stageSize}
-              />
+              <div ref={stageSlotRef} className="pv-stage-fit-box">
+                <BouquetPreview
+                  items={items}
+                  wrapping={wrapping}
+                  ribbon={ribbon}
+                  showWrap
+                  size={stageSize}
+                />
+              </div>
             </section>
 
             <aside className="pv-craft-panel">
@@ -581,37 +598,39 @@ export function BouquetModal() {
               <div className="pv-craft-nav">
                 <button
                   type="button"
-                  className="pv-btn pv-btn-secondary"
+                  className="pv-btn pv-btn-secondary pv-btn-compact-mobile"
                   onClick={() => setStep(1)}
                 >
-                  ← Ajustar flores
+                  ← Flores
                 </button>
                 <button
                   type="button"
-                  className="pv-btn"
+                  className="pv-btn pv-btn-compact-mobile"
                   onClick={() => {
                     audioManager.playSfx('menu');
                     setStep(3);
                   }}
                 >
-                  Escribir tarjeta →
+                  Tarjeta →
                 </button>
               </div>
             </aside>
           </div>
         )}
 
-        {/* STEP 3: STATIONERY DEDICATION CARD */}
+        {/* STEP 3: STATIONERY DEDICATION */}
         {step === 3 && (
           <div className="pv-workshop-body pv-workshop-split">
-            <section className="pv-composition-workspace">
-              <BouquetPreview
-                items={items}
-                wrapping={wrapping}
-                ribbon={ribbon}
-                showWrap
-                size={Math.max(240, stageSize - 30)}
-              />
+            <section className="pv-composition-workspace pv-step3-preview">
+              <div ref={stageSlotRef} className="pv-stage-fit-box">
+                <BouquetPreview
+                  items={items}
+                  wrapping={wrapping}
+                  ribbon={ribbon}
+                  showWrap
+                  size={stageSize}
+                />
+              </div>
             </section>
 
             <aside className="pv-craft-panel">
@@ -631,7 +650,7 @@ export function BouquetModal() {
                 <label className="pv-stationery-field">
                   <span>Dedicatoria:</span>
                   <textarea
-                    rows={4}
+                    rows={3}
                     placeholder="Escribe unas palabras cálidas..."
                     maxLength={GIFT_LIMITS.maxMessageLength}
                     value={message}
@@ -659,12 +678,16 @@ export function BouquetModal() {
               <div className="pv-craft-nav">
                 <button
                   type="button"
-                  className="pv-btn pv-btn-secondary"
+                  className="pv-btn pv-btn-secondary pv-btn-compact-mobile"
                   onClick={() => setStep(2)}
                 >
-                  ← Envoltorio
+                  ← Papel
                 </button>
-                <button type="button" className="pv-btn" onClick={handleConfirm}>
+                <button
+                  type="button"
+                  className="pv-btn pv-btn-compact-mobile"
+                  onClick={handleConfirm}
+                >
                   💐 Terminar regalo
                 </button>
               </div>
@@ -672,60 +695,63 @@ export function BouquetModal() {
           </div>
         )}
 
-        {/* STEP 4: FINAL PRESENTATION & SHAREABLE GIFT LINK */}
+        {/* STEP 4: FINAL GIFT PRESENTATION */}
         {step === 4 && (
-          <div className="pv-workshop-body pv-workshop-final">
-            <BouquetPreview
-              items={items}
-              wrapping={wrapping}
-              ribbon={ribbon}
-              showWrap
-              size={Math.min(320, stageSize)}
-            />
-
-            <div className="pv-final-card">
-              <span className="pv-badge">Ramo listo para regalar</span>
-              <h3>Para {recipient || 'esa persona especial'}</h3>
-              <p>
-                Este enlace guarda cada flor en la posición, ángulo y tamaño exactos que elegiste.
-              </p>
-              <div className="pv-link-box">
-                <input
-                  id="pv-gift-link-input"
-                  type="text"
-                  readOnly
-                  className="pv-input"
-                  value={craftedLink}
-                  onFocus={(e) => e.target.select()}
+          <div className="pv-workshop-body pv-workshop-split pv-workshop-step4">
+            <section className="pv-composition-workspace">
+              <div ref={stageSlotRef} className="pv-stage-fit-box">
+                <BouquetPreview
+                  items={items}
+                  wrapping={wrapping}
+                  ribbon={ribbon}
+                  showWrap
+                  size={stageSize}
                 />
               </div>
-              <div className="pv-share-actions">
-                <button type="button" className="pv-btn" onClick={handleCopy}>
-                  {copied ? '¡Enlace copiado!' : '📋 Copiar enlace'}
-                </button>
-                {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+            </section>
+
+            <aside className="pv-craft-panel">
+              <div className="pv-final-card">
+                <span className="pv-badge">Ramo listo para regalar</span>
+                <h3>Para {recipient || 'esa persona especial'}</h3>
+                <p>
+                  Este enlace guarda cada flor en la posición, ángulo y tamaño exactos que elegiste.
+                </p>
+                <div className="pv-link-box">
+                  <input
+                    id="pv-gift-link-input"
+                    type="text"
+                    readOnly
+                    className="pv-input"
+                    value={craftedLink}
+                    onFocus={(e) => e.target.select()}
+                  />
+                </div>
+                <div className="pv-share-actions">
+                  <button type="button" className="pv-btn pv-btn-compact-mobile" onClick={handleShare}>
+                    📤 Compartir regalo
+                  </button>
                   <button
                     type="button"
-                    className="pv-btn pv-btn-secondary"
-                    onClick={handleShare}
+                    className="pv-btn pv-btn-secondary pv-btn-compact-mobile"
+                    onClick={handleCopy}
                   >
-                    📤 Compartir
+                    {copied ? '✅ ¡Enlace copiado!' : '📋 Copiar enlace'}
                   </button>
-                )}
-                <a
-                  href={craftedLink}
-                  className="pv-btn pv-btn-secondary"
-                  style={{ textDecoration: 'none' }}
-                >
-                  👀 Ver como destinatario
-                </a>
+                  <a
+                    href={craftedLink}
+                    className="pv-btn pv-btn-secondary pv-btn-compact-mobile"
+                    style={{ textDecoration: 'none' }}
+                  >
+                    👀 Ver regalo
+                  </a>
+                </div>
               </div>
-            </div>
+            </aside>
           </div>
         )}
       </div>
 
-      {/* Floating botanical ghost while dragging a flower card into the vase */}
       {catalogDrag?.moved && (
         <div
           className="pv-catalog-drag-ghost"
@@ -734,7 +760,7 @@ export function BouquetModal() {
             top: catalogDrag.y,
           }}
         >
-          <FloralIllustration species={catalogDrag.species} size={74} />
+          <FloralIllustration species={catalogDrag.species} size={70} />
         </div>
       )}
     </div>

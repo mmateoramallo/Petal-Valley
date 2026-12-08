@@ -11,11 +11,14 @@ import {
   summarizeFlowerCounts,
 } from '../bouquet/bouquetEditorLogic.js';
 
-const VALID_SPECIES = new Set(Object.keys(FLOWER_SPECIES));
+const SPECIES_LIST = Object.keys(FLOWER_SPECIES);
+const VALID_SPECIES = new Set(SPECIES_LIST);
 const VALID_WRAPPINGS = new Set(WRAPPING_OPTIONS.map((w) => w.id));
 const VALID_RIBBONS = new Set(RIBBON_OPTIONS.map((r) => r.id));
 
 export const GIFT_FORMAT_V2 = 2;
+export const GIFT_FORMAT_V3 = 3;
+const MAX_DECODED_JSON_LENGTH = 12000;
 
 function sanitizeText(value, maxLen) {
   if (typeof value !== 'string') return '';
@@ -26,14 +29,16 @@ function sanitizeText(value, maxLen) {
 }
 
 /**
- * Validates and normalizes both v1 (summary-only) and v2 (custom composition) gift payloads.
+ * Validates and normalizes gift payloads across v1 (summary), v2 (object items),
+ * and v3 (compact tuple items) formats. Treats all URL data as untrusted.
  */
 export function validateGiftPayload(raw) {
   if (!raw || typeof raw !== 'object') {
     return { ok: false, error: 'El formato del regalo no es válido.' };
   }
 
-  if (raw.version !== 1 && raw.version !== GIFT_FORMAT_V2) {
+  const version = raw.v ?? raw.version;
+  if (version !== 1 && version !== GIFT_FORMAT_V2 && version !== GIFT_FORMAT_V3) {
     return {
       ok: false,
       error: 'Esta versión del enlace de regalo no es compatible.',
@@ -43,7 +48,53 @@ export function validateGiftPayload(raw) {
   let validatedItems = [];
   let flowersSummary = [];
 
-  if (raw.version === GIFT_FORMAT_V2 && Array.isArray(raw.items)) {
+  if (version === GIFT_FORMAT_V3 && Array.isArray(raw.i)) {
+    if (raw.i.length === 0 || raw.i.length > GIFT_LIMITS.maxTotalFlowers) {
+      return {
+        ok: false,
+        error: `El ramo debe tener entre 1 y ${GIFT_LIMITS.maxTotalFlowers} flores.`,
+      };
+    }
+
+    for (let idx = 0; idx < raw.i.length; idx++) {
+      const tuple = raw.i[idx];
+      if (!Array.isArray(tuple) || tuple.length < 6) {
+        return { ok: false, error: 'Datos de flores inválidos en el enlace.' };
+      }
+      const species = SPECIES_LIST[tuple[0]];
+      if (!species || !VALID_SPECIES.has(species)) {
+        return { ok: false, error: 'Especie de flor desconocida en el enlace.' };
+      }
+
+      const x = Number(tuple[1]) / 100;
+      const y = Number(tuple[2]) / 100;
+      const rotation = Number(tuple[3]);
+      const scale = Number(tuple[4]) / 100;
+      const zIndex = Number(tuple[5]);
+
+      if (
+        !Number.isFinite(x) ||
+        !Number.isFinite(y) ||
+        !Number.isFinite(rotation) ||
+        !Number.isFinite(scale) ||
+        !Number.isFinite(zIndex)
+      ) {
+        return { ok: false, error: 'Coordenadas de flores inválidas en el enlace.' };
+      }
+
+      validatedItems.push({
+        uid: `gift-${idx}`,
+        type: species,
+        x: Number(clampNum(x, -0.85, 0.85).toFixed(2)),
+        y: Number(clampNum(y, -0.85, 0.85).toFixed(2)),
+        rotation: Math.round(clampNum(rotation, -45, 45)),
+        scale: Number(clampNum(scale, 0.65, 1.4).toFixed(2)),
+        zIndex: Math.round(clampNum(zIndex, 0, 100)),
+      });
+    }
+
+    flowersSummary = summarizeFlowerCounts(validatedItems);
+  } else if (version === GIFT_FORMAT_V2 && Array.isArray(raw.items)) {
     if (raw.items.length === 0 || raw.items.length > GIFT_LIMITS.maxTotalFlowers) {
       return {
         ok: false,
@@ -123,19 +174,25 @@ export function validateGiftPayload(raw) {
     validatedItems = buildDefaultCompositionFromSummary(flowersSummary);
   }
 
-  const wrapping = VALID_WRAPPINGS.has(raw.wrapping) ? raw.wrapping : 'kraft';
-  const ribbon = VALID_RIBBONS.has(raw.ribbon) ? raw.ribbon : 'white';
+  const rawWrap = version === GIFT_FORMAT_V3 ? raw.w : raw.wrapping;
+  const rawRibbon = version === GIFT_FORMAT_V3 ? raw.b : raw.ribbon;
+  const rawSender = version === GIFT_FORMAT_V3 ? raw.s : raw.sender;
+  const rawRecipient = version === GIFT_FORMAT_V3 ? raw.r : raw.recipient;
+  const rawMessage = version === GIFT_FORMAT_V3 ? raw.m : raw.message;
 
-  const sender = sanitizeText(raw.sender, GIFT_LIMITS.maxSenderLength) || 'Un amigo';
-  const recipient = sanitizeText(raw.recipient, GIFT_LIMITS.maxRecipientLength) || 'Ti';
+  const wrapping = VALID_WRAPPINGS.has(rawWrap) ? rawWrap : 'kraft';
+  const ribbon = VALID_RIBBONS.has(rawRibbon) ? rawRibbon : 'white';
+
+  const sender = sanitizeText(rawSender, GIFT_LIMITS.maxSenderLength) || 'Un amigo';
+  const recipient = sanitizeText(rawRecipient, GIFT_LIMITS.maxRecipientLength) || 'Ti';
   const message =
-    sanitizeText(raw.message, GIFT_LIMITS.maxMessageLength) ||
+    sanitizeText(rawMessage, GIFT_LIMITS.maxMessageLength) ||
     'Un pequeño ramo de Petal Valley para alegrar tu día.';
 
   return {
     ok: true,
     gift: {
-      version: raw.version === 1 ? 1 : GIFT_FORMAT_V2,
+      version,
       sender,
       recipient,
       message,
@@ -148,48 +205,51 @@ export function validateGiftPayload(raw) {
 }
 
 /**
- * Compresses a validated gift (v2 when `items` provided, or v1) into `#/gift/...`.
+ * Compresses a validated gift into a URL-safe LZString fragment (`#/gift/...`).
+ * Uses compact v3 tuple encoding when `items` are present, keeping even 30-flower
+ * bouquets short and shareable across WhatsApp, Instagram, and iMessage.
  */
 export function encodeGiftToHash(rawGift) {
-  const version = Array.isArray(rawGift?.items) && rawGift.items.length > 0 ? GIFT_FORMAT_V2 : 1;
-  const validated = validateGiftPayload({
-    ...rawGift,
-    version,
-  });
+  const hasCustomItems = Array.isArray(rawGift?.items) && rawGift.items.length > 0;
+
+  const validated = validateGiftPayload(
+    hasCustomItems
+      ? { ...rawGift, version: GIFT_FORMAT_V2 }
+      : { ...rawGift, version: 1 }
+  );
 
   if (!validated.ok) {
     return { ok: false, error: validated.error };
   }
 
-  const compactPayload =
-    validated.gift.version === GIFT_FORMAT_V2
-      ? {
-          version: GIFT_FORMAT_V2,
-          sender: validated.gift.sender,
-          recipient: validated.gift.recipient,
-          message: validated.gift.message,
-          items: validated.gift.items.map(({ type, x, y, rotation, scale, zIndex }) => ({
-            type,
-            x,
-            y,
-            rotation,
-            scale,
-            zIndex,
-          })),
-          wrapping: validated.gift.wrapping,
-          ribbon: validated.gift.ribbon,
-        }
-      : {
-          version: 1,
-          sender: validated.gift.sender,
-          recipient: validated.gift.recipient,
-          message: validated.gift.message,
-          flowers: validated.gift.flowers,
-          wrapping: validated.gift.wrapping,
-          ribbon: validated.gift.ribbon,
-        };
+  const payload = hasCustomItems
+    ? {
+        v: GIFT_FORMAT_V3,
+        s: validated.gift.sender,
+        r: validated.gift.recipient,
+        m: validated.gift.message,
+        w: validated.gift.wrapping,
+        b: validated.gift.ribbon,
+        i: validated.gift.items.map((it) => [
+          SPECIES_LIST.indexOf(it.type),
+          Math.round(it.x * 100),
+          Math.round(it.y * 100),
+          it.rotation,
+          Math.round(it.scale * 100),
+          it.zIndex,
+        ]),
+      }
+    : {
+        version: 1,
+        sender: validated.gift.sender,
+        recipient: validated.gift.recipient,
+        message: validated.gift.message,
+        flowers: validated.gift.flowers,
+        wrapping: validated.gift.wrapping,
+        ribbon: validated.gift.ribbon,
+      };
 
-  const json = JSON.stringify(compactPayload);
+  const json = JSON.stringify(payload);
   const compressed = LZString.compressToEncodedURIComponent(json);
 
   if (!compressed || compressed.length > GIFT_LIMITS.maxUrlEncodedLength) {
@@ -217,8 +277,8 @@ export function decodeGiftFromEncoded(encoded) {
 
   try {
     const json = LZString.decompressFromEncodedURIComponent(encoded);
-    if (!json) {
-      return { ok: false, error: 'No se pudo leer el enlace de regalo. Puede estar incompleto.' };
+    if (!json || json.length > MAX_DECODED_JSON_LENGTH) {
+      return { ok: false, error: 'No se pudo leer el enlace de regalo. Puede estar incompleto o dañado.' };
     }
     const parsed = JSON.parse(json);
     return validateGiftPayload(parsed);

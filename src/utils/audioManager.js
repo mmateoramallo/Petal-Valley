@@ -1,7 +1,7 @@
 export const AUDIO_STORAGE_KEY = 'petal-valley-audio-v1';
 
 const DEFAULT_PREFS = {
-  musicVolume: 0.45,
+  musicVolume: 0.5,
   ambientVolume: 0.35,
   sfxVolume: 0.65,
   muted: false,
@@ -52,17 +52,29 @@ export function saveAudioPrefs(prefs, customStorage) {
 
 /**
  * Centralized procedural Web Audio manager independent of 2D/3D engines.
- * Unlocks only on explicit user gesture and preserves playback across mode switches.
+ * Designed for Safari iOS, Chrome iOS, Android, and Desktop:
+ * - Creates & resumes a single AudioContext directly inside an explicit user gesture.
+ * - Plays a 1-sample silent buffer synchronously during unlock to wake iOS WebKit audio hardware.
+ * - Handles `suspended`, `running`, `interrupted`, and `closed` states cleanly.
+ * - Uses dedicated master/music/ambient/sfx GainNodes.
  */
 class CozyAudioManager {
   constructor() {
     this.ctx = null;
+    this.masterGain = null;
+    this.musicGain = null;
+    this.ambientGain = null;
+    this.sfxGain = null;
+
     this.prefs = loadAudioPrefs();
     this.unlocked = false;
+    this.musicActive = false;
     this.musicTimer = null;
     this.ambientTimer = null;
     this.noteIndex = 0;
     this.isPaused = false;
+    this.lastResumeResult = 'none';
+    this.lastError = null;
     this.listeners = new Set();
   }
 
@@ -72,136 +84,341 @@ class CozyAudioManager {
   }
 
   notify() {
-    this.listeners.forEach((cb) => cb({ ...this.prefs, unlocked: this.unlocked }));
+    const snap = this.getStatus();
+    this.listeners.forEach((cb) => cb(snap));
   }
 
   getPrefs() {
     return { ...this.prefs };
   }
 
+  getStatus() {
+    const contextState = this.ctx ? this.ctx.state : 'uninitialized';
+    const needsUnlock =
+      !this.prefs.muted &&
+      (!this.unlocked || contextState === 'suspended' || contextState === 'interrupted');
+
+    return {
+      ...this.prefs,
+      unlocked: this.unlocked,
+      contextState,
+      needsUnlock,
+      musicActive: this.musicActive && !this.prefs.muted && contextState === 'running',
+      lastResumeResult: this.lastResumeResult,
+      lastError: this.lastError,
+    };
+  }
+
+  applyGainLevels() {
+    if (!this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const masterVal = this.prefs.muted ? 0 : 1;
+    this.masterGain.gain.setTargetAtTime(masterVal, now, 0.03);
+    this.musicGain.gain.setTargetAtTime(this.prefs.musicVolume, now, 0.03);
+    this.ambientGain.gain.setTargetAtTime(this.prefs.ambientVolume, now, 0.03);
+    this.sfxGain.gain.setTargetAtTime(this.prefs.sfxVolume, now, 0.03);
+  }
+
   setPrefs(partial) {
     this.prefs = { ...this.prefs, ...partial };
     saveAudioPrefs(this.prefs);
+    this.applyGainLevels();
     this.notify();
   }
 
-  unlock() {
-    if (typeof window === 'undefined') return false;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return false;
+  ensureContext() {
+    if (typeof window === 'undefined') return null;
+    if (this.ctx && this.ctx.state !== 'closed') {
+      return this.ctx;
+    }
 
-    if (!this.ctx) {
-      this.ctx = new AudioCtx();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) {
+      this.lastError = 'Web Audio API no soportada en este navegador.';
+      this.notify();
+      return null;
     }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+
+    try {
+      const ctx = new AudioCtx();
+      const master = ctx.createGain();
+      const music = ctx.createGain();
+      const ambient = ctx.createGain();
+      const sfx = ctx.createGain();
+
+      music.connect(master);
+      ambient.connect(master);
+      sfx.connect(master);
+      master.connect(ctx.destination);
+
+      this.ctx = ctx;
+      this.masterGain = master;
+      this.musicGain = music;
+      this.ambientGain = ambient;
+      this.sfxGain = sfx;
+
+      this.applyGainLevels();
+
+      ctx.onstatechange = () => {
+        if (ctx.state === 'running') {
+          this.unlocked = true;
+          this.lastError = null;
+        }
+        this.notify();
+      };
+
+      return ctx;
+    } catch (err) {
+      this.lastError = err?.message || 'Error al inicializar AudioContext.';
+      this.notify();
+      return null;
     }
+  }
+
+  /**
+   * Must be called directly inside a user gesture handler (click / pointerdown / touchend).
+   */
+  unlock() {
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+
+    try {
+      // Synchronous 1-sample silent buffer kick required by iOS WebKit to engage audio hardware
+      const buffer = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch (err) {
+      this.lastError = err?.message || 'Error en desbloqueo silencioso.';
+    }
+
+    if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+      this.lastResumeResult = 'pending';
+      try {
+        const res = ctx.resume();
+        if (res && typeof res.then === 'function') {
+          res
+            .then(() => {
+              this.unlocked = true;
+              this.lastResumeResult = `ok (${ctx.state})`;
+              this.lastError = null;
+              this.startLoops();
+              this.notify();
+            })
+            .catch((err) => {
+              this.lastResumeResult = 'error';
+              this.lastError = err?.message || 'No se pudo reanudar el audio.';
+              this.notify();
+            });
+        }
+      } catch (err) {
+        this.lastResumeResult = 'error';
+        this.lastError = err?.message || 'Error llamando a resume().';
+      }
+    } else if (ctx.state === 'running') {
+      this.unlocked = true;
+      this.lastResumeResult = 'ok (running)';
+      this.lastError = null;
+    }
+
     this.unlocked = true;
+    this.isPaused = false;
+    this.applyGainLevels();
     this.startLoops();
+    // Play the very first gentle note immediately within the gesture if unmuted
+    if (!this.prefs.muted && this.prefs.musicVolume > 0.01 && ctx.state === 'running') {
+      this.playMusicNote(523.25);
+    }
     this.notify();
     return true;
+  }
+
+  /**
+   * Quick toggle for HUD button:
+   * - If audio needs unlock/resume, unlocks & unmutes.
+   * - Otherwise toggles muted state cleanly.
+   */
+  toggleQuickMute() {
+    const status = this.getStatus();
+    if (status.needsUnlock) {
+      this.unlock();
+      if (this.prefs.muted) {
+        this.setPrefs({ muted: false });
+      }
+      this.playSfx('menu');
+      return;
+    }
+
+    if (this.prefs.muted) {
+      this.setPrefs({ muted: false });
+      this.unlock();
+      this.playSfx('menu');
+    } else {
+      this.setPrefs({ muted: true });
+    }
   }
 
   setTabPaused(paused) {
     this.isPaused = Boolean(paused);
     if (!this.ctx) return;
+
     if (this.isPaused && this.ctx.state === 'running') {
       this.ctx.suspend().catch(() => {});
-    } else if (!this.isPaused && this.unlocked && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+    } else if (
+      !this.isPaused &&
+      this.unlocked &&
+      !this.prefs.muted &&
+      (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')
+    ) {
+      this.ctx
+        .resume()
+        .then(() => {
+          this.lastResumeResult = `recovered (${this.ctx.state})`;
+          this.notify();
+        })
+        .catch(() => {
+          // On iOS, returning from background may require a new tap; HUD button will show `Activar`
+          this.lastResumeResult = 'needs-gesture';
+          this.notify();
+        });
     }
+    this.notify();
   }
 
   startLoops() {
     if (this.musicTimer || !this.ctx) return;
+    this.musicActive = true;
 
-    // Gentle cozy pentatonic melody loop (C major 9 / F major 7 feel)
-    const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46];
+    // Warm cozy botanical arpeggio (C major 9 -> F major 7 -> G6 -> Em7)
+    const melody = [
+      523.25, 659.25, 783.99, 987.77,
+      698.46, 880.0, 659.25, 587.33,
+      440.0, 523.25, 659.25, 783.99,
+      587.33, 659.25, 523.25, 392.0,
+    ];
+
     this.musicTimer = setInterval(() => {
-      if (this.isPaused || this.prefs.muted || this.prefs.musicVolume <= 0.01) return;
+      if (
+        !this.ctx ||
+        this.ctx.state !== 'running' ||
+        this.isPaused ||
+        this.prefs.muted ||
+        this.prefs.musicVolume <= 0.01
+      ) {
+        return;
+      }
       const freq = melody[this.noteIndex % melody.length];
       this.noteIndex += 1;
-      this.playTone(freq, 0.9, 'sine', this.prefs.musicVolume * 0.08);
-    }, 950);
+      this.playMusicNote(freq);
+    }, 920);
 
-    // Occasional gentle garden bird chirp
     this.ambientTimer = setInterval(() => {
-      if (this.isPaused || this.prefs.muted || this.prefs.ambientVolume <= 0.01) return;
-      if (Math.random() < 0.55) {
-        this.playBirdChirp(this.prefs.ambientVolume * 0.07);
+      if (
+        !this.ctx ||
+        this.ctx.state !== 'running' ||
+        this.isPaused ||
+        this.prefs.muted ||
+        this.prefs.ambientVolume <= 0.01
+      ) {
+        return;
       }
-    }, 3200);
+      if (Math.random() < 0.55) {
+        this.playBirdChirp();
+      }
+    }, 3400);
   }
 
-  playTone(freq, durationSec, type = 'sine', gainVal = 0.1) {
-    if (!this.ctx || !this.unlocked || this.prefs.muted || gainVal <= 0) return;
+  playMusicNote(freq) {
+    if (!this.ctx || !this.musicGain || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
+
+    // Warm kalimba-like fundamental (triangle) + soft harmonic (sine)
     const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = type;
+    const env = this.ctx.createGain();
+    osc.type = 'triangle';
     osc.frequency.setValueAtTime(freq, now);
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(gainVal, now + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.16, now + 0.035);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
 
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    osc.connect(env);
+    env.connect(this.musicGain);
     osc.start(now);
-    osc.stop(now + durationSec + 0.02);
+    osc.stop(now + 0.98);
   }
 
-  playBirdChirp(vol) {
-    if (!this.ctx || !this.unlocked || this.prefs.muted) return;
+  playBirdChirp() {
+    if (!this.ctx || !this.ambientGain || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
+    const env = this.ctx.createGain();
     osc.type = 'sine';
-    const base = 1850 + Math.random() * 500;
+    const base = 1850 + Math.random() * 480;
     osc.frequency.setValueAtTime(base, now);
-    osc.frequency.exponentialRampToValueAtTime(base * 1.28, now + 0.09);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.26, now + 0.09);
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.11, now + 0.02);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
 
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    osc.connect(env);
+    env.connect(this.ambientGain);
     osc.start(now);
     osc.stop(now + 0.16);
   }
 
+  playSfxTone(freq, durationSec, type = 'sine', peak = 0.2) {
+    if (!this.ctx || !this.sfxGain || this.ctx.state !== 'running' || this.prefs.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const env = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(peak, now + 0.02);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+    osc.connect(env);
+    env.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + durationSec + 0.02);
+  }
+
   playSfx(kind) {
-    if (!this.ctx || !this.unlocked || this.prefs.muted) return;
-    const v = this.prefs.sfxVolume;
-    if (v <= 0.01) return;
+    if (!this.ctx || !this.unlocked || this.prefs.muted || this.prefs.sfxVolume <= 0.01) {
+      return;
+    }
+    if (this.ctx.state !== 'running') return;
 
     switch (kind) {
       case 'water':
-        this.playTone(620, 0.14, 'sine', v * 0.12);
-        setTimeout(() => this.playTone(780, 0.16, 'sine', v * 0.1), 70);
+        this.playSfxTone(620, 0.14, 'sine', 0.22);
+        setTimeout(() => this.playSfxTone(780, 0.16, 'sine', 0.18), 70);
         break;
       case 'harvest':
-        this.playTone(587.33, 0.15, 'triangle', v * 0.14);
-        setTimeout(() => this.playTone(880, 0.22, 'triangle', v * 0.14), 80);
+        this.playSfxTone(587.33, 0.15, 'triangle', 0.24);
+        setTimeout(() => this.playSfxTone(880, 0.22, 'triangle', 0.24), 80);
         break;
       case 'equip':
-        this.playTone(420, 0.1, 'triangle', v * 0.12);
+        this.playSfxTone(420, 0.1, 'triangle', 0.2);
         break;
       case 'menu':
-        this.playTone(520, 0.08, 'sine', v * 0.09);
+        this.playSfxTone(520, 0.08, 'sine', 0.16);
         break;
       case 'paper':
-        this.playTone(340, 0.09, 'triangle', v * 0.08);
+        this.playSfxTone(340, 0.09, 'triangle', 0.15);
         break;
       case 'bouquet':
       case 'giftOpen':
         [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-          setTimeout(() => this.playTone(f, 0.35, 'sine', v * 0.12), idx * 90);
+          setTimeout(() => this.playSfxTone(f, 0.35, 'sine', 0.2), idx * 90);
         });
         break;
       case 'step':
-        this.playTone(145, 0.06, 'triangle', v * 0.04);
+        this.playSfxTone(145, 0.06, 'triangle', 0.07);
         break;
       default:
         break;

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { gameInput } from '../../utils/inputController.js';
+import { QuickSoundButton } from './QuickSoundButton.jsx';
 
 const JOYSTICK_RADIUS = 44;
 
@@ -115,6 +116,7 @@ export function MobileControls() {
 
       {/* Top-right mobile quick menu buttons */}
       <div className="pv-mobile-top-actions">
+        <QuickSoundButton compact />
         <button
           type="button"
           className="pv-mobile-pill-btn"

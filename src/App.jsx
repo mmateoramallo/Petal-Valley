@@ -51,8 +51,22 @@ export function App() {
     const onVisibility = () => {
       audioManager.setTabPaused(document.visibilityState === 'hidden');
     };
+    const onPageShow = () => {
+      audioManager.setTabPaused(false);
+    };
+    const onWindowFocus = () => {
+      if (document.visibilityState === 'visible') {
+        audioManager.setTabPaused(false);
+      }
+    };
     document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('focus', onWindowFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('focus', onWindowFocus);
+    };
   }, []);
 
   useEffect(() => {

@@ -218,6 +218,29 @@ export function getFlowerSprite2D(species, stage) {
     // Bright core crown
     px(12, 7, 4, 3, '#ffccd5');
     px(13, 8, 2, 2, '#ffe066');
+  } else if (species === 'chrysanthemum') {
+    // Lush layered coral-peach pompon chrysanthemum
+    px(10, 16, 8, 2, '#356629');
+    px(6, 6, 16, 11, '#bf4c39');
+    px(4, 8, 20, 7, '#db6550');
+    px(7, 4, 14, 12, '#eb806a');
+    px(8, 6, 12, 8, '#f7a58f');
+    px(10, 7, 8, 5, '#ffd0b8');
+    px(12, 8, 4, 3, '#ffe799');
+  } else if (species === 'white_lily') {
+    // Elegant star-shaped snowy-white lily with golden stamens
+    px(11, 2, 6, 14, '#ede6d8');
+    px(4, 7, 20, 5, '#ede6d8');
+    px(6, 5, 16, 9, '#ffffff');
+    px(4, 6, 5, 3, '#fffdf7');
+    px(19, 6, 5, 3, '#fffdf7');
+    px(12, 1, 4, 4, '#fffdf7');
+    px(10, 14, 8, 3, '#dce6c8');
+    // Pale green throat & golden stamens
+    px(12, 8, 4, 4, '#d9e6b3');
+    px(13, 6, 2, 2, '#f2c14e');
+    px(10, 8, 2, 2, '#f2c14e');
+    px(16, 8, 2, 2, '#f2c14e');
   }
 
   spriteCache.set(key, c);

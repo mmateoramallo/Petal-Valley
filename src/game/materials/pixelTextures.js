@@ -294,6 +294,27 @@ function drawFlowerSprite(species) {
     px(15, 1, 1, 4, '#ff758f');
     px(19, 3, 2, 2, '#ff758f');
     px(11, 6, 2, 2, '#ffe066');
+  } else if (species === 'chrysanthemum') {
+    // Lush layered coral-peach pompon chrysanthemum
+    px(6, 4, 12, 10, '#c7523e');
+    px(5, 6, 14, 6, '#e06c55');
+    px(7, 3, 10, 11, '#eb826c');
+    px(8, 5, 8, 7, '#f7a58f');
+    px(9, 6, 6, 4, '#ffd0b8');
+    px(11, 7, 2, 2, '#ffe89e');
+  } else if (species === 'white_lily') {
+    // Graceful star-shaped white lily with golden stamens
+    px(10, 2, 4, 12, '#f5efe2');
+    px(5, 6, 14, 4, '#f5efe2');
+    px(7, 4, 10, 8, '#ffffff');
+    px(4, 5, 3, 3, '#fffdf8');
+    px(17, 5, 3, 3, '#fffdf8');
+    px(9, 13, 6, 2, '#d9e3c5');
+    // Soft sage throat & golden anthers
+    px(10, 7, 4, 3, '#dce8b5');
+    px(11, 5, 2, 2, '#f2c14e');
+    px(9, 7, 1, 1, '#f2c14e');
+    px(14, 7, 1, 1, '#f2c14e');
   }
 
   return canvas;
@@ -388,6 +409,14 @@ export function getPixelTexture(key, options = {}) {
       break;
     case 'flower_red_spider_lily':
       canvas = drawFlowerSprite('red_spider_lily');
+      transparent = true;
+      break;
+    case 'flower_chrysanthemum':
+      canvas = drawFlowerSprite('chrysanthemum');
+      transparent = true;
+      break;
+    case 'flower_white_lily':
+      canvas = drawFlowerSprite('white_lily');
       transparent = true;
       break;
     default:

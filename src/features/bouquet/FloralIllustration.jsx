@@ -249,6 +249,82 @@ export function FloralIllustration({ species = 'rose', size = 96 }) {
           <circle cx="50" cy="36" r="2.5" fill="#ffe066" />
         </g>
       )}
+
+      {/* CHRYSANTHEMUM — Lush multi-layered coral-peach pompon petals */}
+      {species === 'chrysanthemum' && (
+        <g>
+          {[0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240, 264, 288, 312, 336].map((deg) => (
+            <ellipse
+              key={`outer-${deg}`}
+              cx="50"
+              cy="15"
+              rx="4.8"
+              ry="13"
+              fill="#d96550"
+              stroke="#8c3223"
+              strokeWidth="1"
+              transform={`rotate(${deg} 50 32)`}
+            />
+          ))}
+          {[12, 42, 72, 102, 132, 162, 192, 222, 252, 282, 312, 342].map((deg) => (
+            <ellipse
+              key={`mid-${deg}`}
+              cx="50"
+              cy="20"
+              rx="4.2"
+              ry="10"
+              fill="#f2927c"
+              stroke="#a84432"
+              strokeWidth="0.9"
+              transform={`rotate(${deg} 50 32)`}
+            />
+          ))}
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <ellipse
+              key={`inner-${deg}`}
+              cx="50"
+              cy="25"
+              rx="3.4"
+              ry="6.5"
+              fill="#ffd1ba"
+              transform={`rotate(${deg} 50 32)`}
+            />
+          ))}
+          <circle cx="50" cy="32" r="5.5" fill="#ffe599" stroke="#c78d24" strokeWidth="1.2" />
+        </g>
+      )}
+
+      {/* WHITE LILY (Lilium candidum) — 6 sculpted snowy star petals & golden stamens */}
+      {species === 'white_lily' && (
+        <g>
+          {[30, 90, 150, 210, 270, 330].map((deg, idx) => (
+            <path
+              key={`lily-${deg}`}
+              d="M50 33 C42 22 44 8 50 3 C56 8 58 22 50 33 Z"
+              fill={idx % 2 === 0 ? '#ffffff' : '#f7f3e8'}
+              stroke="#bfb5a2"
+              strokeWidth="1.3"
+              strokeLinejoin="round"
+              transform={`rotate(${deg} 50 33)`}
+            />
+          ))}
+          {/* Soft sage-cream throat */}
+          <circle cx="50" cy="33" r="6.5" fill="#e1ebc2" />
+          {/* Delicate golden stamens */}
+          {[
+            [50, 33, 41, 21],
+            [50, 33, 50, 17],
+            [50, 33, 59, 21],
+            [50, 33, 43, 42],
+            [50, 33, 57, 42],
+          ].map(([x1, y1, x2, y2], idx) => (
+            <g key={idx}>
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#88ab5c" strokeWidth="1.4" />
+              <ellipse cx={x2} cy={y2} rx="2.6" ry="1.5" fill="#e8b438" stroke="#9e6d10" strokeWidth="0.7" />
+            </g>
+          ))}
+        </g>
+      )}
     </svg>
   );
 }

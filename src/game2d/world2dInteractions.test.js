@@ -55,6 +55,23 @@ describe('world2dInteractions (Phase 4.1)', () => {
     expect(rightLily?.species).toBe('red_spider_lily');
   });
 
+  it('makes chrysanthemum and white_lily reachable from the central aisle', () => {
+    const plants = createInitialPlants();
+    const chry = findNearestInteractable2D(
+      { x: -1.65, z: 4.05, dir: 'left' },
+      plants,
+      { wateringCanOwned: true, isWateringCanEquipped: true }
+    );
+    expect(chry?.species).toBe('chrysanthemum');
+
+    const whiteLily = findNearestInteractable2D(
+      { x: 1.65, z: 4.08, dir: 'right' },
+      plants,
+      { wateringCanOwned: true, isWateringCanEquipped: true }
+    );
+    expect(whiteLily?.species).toBe('white_lily');
+  });
+
   it('supports direct tap/click selection of a specific nearby flower', () => {
     const plants = createInitialPlants();
     // Tap directly on pl2-f5 at (-3.05 + 0.62, 1.2 - 0.02) = (-2.43, 1.18)

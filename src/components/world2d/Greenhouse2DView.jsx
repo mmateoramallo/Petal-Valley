@@ -28,6 +28,7 @@ import { useGameStore } from '../../stores/useGameStore.js';
 import { useGardenStore } from '../../stores/useGardenStore.js';
 import { clamp, resolvePlayerMovement } from '../../utils/collision.js';
 import { gameInput } from '../../utils/inputController.js';
+import { QuickSoundButton } from '../ui/QuickSoundButton.jsx';
 
 const PPM = 50; // Pixels per meter
 const JOYSTICK_RADIUS = 40;
@@ -884,6 +885,7 @@ export function Greenhouse2DView() {
           </div>
 
           <div className="pv-mobile-top-actions">
+            <QuickSoundButton compact />
             <button
               type="button"
               className="pv-mobile-pill-btn"

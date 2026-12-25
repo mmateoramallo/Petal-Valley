@@ -85,6 +85,26 @@ describe('world2dInteractions (Phase 4.1)', () => {
     expect(tapped?.species).toBe('red_spider_lily');
   });
 
+  it('finds and taps the Order Board ("Cartas del valle") at (-2.95, -4.7) without obstruction', () => {
+    const plants = createInitialPlants();
+    const walked = resolvePlayerMovement({ x: -2.95, z: -3.2 }, 0, -0.7);
+    const target = findNearestInteractable2D(
+      { x: walked.x, z: walked.z, dir: 'up' },
+      plants,
+      { wateringCanOwned: false, isWateringCanEquipped: false }
+    );
+    expect(target?.type).toBe('order-board');
+    expect(target?.prompt).toContain('Cartas del valle');
+
+    const tapped = findTappedInteractable2D(
+      { x: -2.95, z: -4.7 },
+      { x: walked.x, z: walked.z },
+      plants,
+      {}
+    );
+    expect(tapped?.type).toBe('order-board');
+  });
+
   it('returns null when far from any interactable', () => {
     const plants = createInitialPlants();
     const target = findNearestInteractable2D(

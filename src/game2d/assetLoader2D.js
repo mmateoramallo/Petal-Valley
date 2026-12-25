@@ -52,6 +52,12 @@ export const ASSET_MANIFEST_2D = {
     height: 52,
     anchor: [0.5, 0.1],
   },
+  orderBoard: {
+    url: './assets/objects/order_board_2d.svg',
+    width: 96,
+    height: 88,
+    anchor: [0.5, 0.85],
+  },
 };
 
 const loadedImages = new Map();

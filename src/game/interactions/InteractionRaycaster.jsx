@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { PLAYER_CONFIG } from '../../constants/gameConfig.js';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { gameInput } from '../../utils/inputController.js';
+import { isPointerLockedTo } from '../../utils/pointerLockManager.js';
 import {
   findInteractableData,
   getInteractables,
@@ -16,7 +17,7 @@ const CENTER_NDC = new THREE.Vector2(0, 0);
  * and mobile touch interact button via `gameInput`.
  */
 export function InteractionRaycaster() {
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const raycasterRef = useRef(new THREE.Raycaster());
   const activeHitRef = useRef(null);
   const lastRaycastTimeRef = useRef(0);
@@ -24,16 +25,36 @@ export function InteractionRaycaster() {
   const gamePhase = useGameStore((s) => s.gamePhase);
   const activeModal = useGameStore((s) => s.activeModal);
   const isTabVisible = useGameStore((s) => s.isTabVisible);
+  const isPointerLocked = useGameStore((s) => s.isPointerLocked);
   const setHoveredInteractable = useGameStore((s) => s.setHoveredInteractable);
 
   useEffect(() => {
     raycasterRef.current.far = PLAYER_CONFIG.maxInteractDistance;
   }, []);
 
+  // Immediately clear stale target when paused, modal opens, or tab loses visibility,
+  // and force an instant fresh raycast as soon as active exploration resumes.
   useEffect(() => {
+    if (gamePhase !== 'playing' || activeModal !== 'none' || !isTabVisible) {
+      activeHitRef.current = null;
+      setHoveredInteractable(null);
+    } else {
+      lastRaycastTimeRef.current = 0;
+    }
+  }, [gamePhase, activeModal, isTabVisible, isPointerLocked, setHoveredInteractable]);
+
+  useEffect(() => {
+    const domElement = gl.domElement;
+
     const triggerInteraction = () => {
       const state = useGameStore.getState();
-      if (state.gamePhase !== 'playing' || state.activeModal !== 'none') return;
+      if (
+        state.gamePhase !== 'playing' ||
+        state.activeModal !== 'none' ||
+        !state.isTabVisible
+      ) {
+        return;
+      }
       const hit = activeHitRef.current;
       if (hit && typeof hit.onInteract === 'function') {
         hit.onInteract();
@@ -50,7 +71,11 @@ export function InteractionRaycaster() {
 
     const onMouseDown = (e) => {
       const state = useGameStore.getState();
-      if (e.button === 0 && !state.isTouchMode && state.isPointerLocked) {
+      if (
+        e.button === 0 &&
+        !state.isTouchMode &&
+        isPointerLockedTo(domElement)
+      ) {
         triggerInteraction();
       }
     };
@@ -62,7 +87,7 @@ export function InteractionRaycaster() {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('mousedown', onMouseDown);
     };
-  }, []);
+  }, [gl]);
 
   useFrame(({ clock }) => {
     if (gamePhase !== 'playing' || activeModal !== 'none' || !isTabVisible) {

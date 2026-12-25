@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "baseResolution": {
+    "width": 64,
+    "height": 64
+  },
+  "logicalGrid": {
+    "width": 32,
+    "height": 32
+  },
+  "format": "svg",
+  "expressions": [
+    "neutral",
+    "happy",
+    "emotional"
+  ],
+  "characters": {
+    "elena": {
+      "neutral": "./assets/characters/npcs/elena_neutral.svg",
+      "happy": "./assets/characters/npcs/elena_happy.svg",
+      "emotional": "./assets/characters/npcs/elena_emotional.svg"
+    },
+    "oliver": {
+      "neutral": "./assets/characters/npcs/oliver_neutral.svg",
+      "happy": "./assets/characters/npcs/oliver_happy.svg",
+      "emotional": "./assets/characters/npcs/oliver_emotional.svg"
+    },
+    "violeta": {
+      "neutral": "./assets/characters/npcs/violeta_neutral.svg",
+      "happy": "./assets/characters/npcs/violeta_happy.svg",
+      "emotional": "./assets/characters/npcs/violeta_emotional.svg"
+    },
+    "arthur": {
+      "neutral": "./assets/characters/npcs/arthur_neutral.svg",
+      "happy": "./assets/characters/npcs/arthur_happy.svg",
+      "emotional": "./assets/characters/npcs/arthur_emotional.svg"
+    },
+    "clara": {
+      "neutral": "./assets/characters/npcs/clara_neutral.svg",
+      "happy": "./assets/characters/npcs/clara_happy.svg",
+      "emotional": "./assets/characters/npcs/clara_emotional.svg"
+    }
+  }
+}

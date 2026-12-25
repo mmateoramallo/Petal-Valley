@@ -3,6 +3,12 @@ import {
   detectGraphicsCapabilities,
   resolveGraphicsProfile,
 } from '../utils/graphicsCapabilities.js';
+import { gameInput } from '../utils/inputController.js';
+import {
+  exitPointerLockSafe,
+  resolvePointerLockTransition,
+  shouldPauseOnFocusLoss,
+} from '../utils/pointerLockManager.js';
 
 const initialCapabilities = detectGraphicsCapabilities();
 const prefersReducedMotion =
@@ -13,9 +19,12 @@ const prefersReducedMotion =
 export const useGameStore = create((set, get) => ({
   // 'start' | 'playing' | 'paused'
   gamePhase: 'start',
-  // 'none' | 'inventory' | 'bouquet' | 'audio'
+  // 'none' | 'inventory' | 'bouquet' | 'audio' | 'orders' | 'journal' | 'order-complete'
   activeModal: 'none',
+  // 'gift' | 'order'
+  bouquetContext: 'gift',
   isPointerLocked: false,
+  pointerLockError: null,
   showControlsHelp: !initialCapabilities.isTouch,
   isTabVisible: true,
   reduceAnimations: prefersReducedMotion,
@@ -53,15 +62,21 @@ export const useGameStore = create((set, get) => ({
 
   setGraphicsProfile: (profile) => set({ graphicsProfile: profile }),
 
-  setRenderMode: (mode) =>
+  setRenderMode: (mode) => {
+    exitPointerLockSafe();
+    gameInput.resetAllMovement();
     set((state) => ({
       renderMode: mode,
+      isPointerLocked: false,
+      pointerLockError: null,
+      hoveredInteractable: null,
       webglError: mode === '3d' ? null : state.webglError,
       diagnostics: {
         ...state.diagnostics,
         renderer: mode === '3d' ? 'WebGL2 (3D)' : 'Canvas 2D',
       },
-    })),
+    }));
+  },
 
   recordContextLoss: (message) =>
     set((state) => ({
@@ -115,45 +130,113 @@ export const useGameStore = create((set, get) => ({
       },
     })),
 
-  setPointerLocked: (locked) =>
-    set((state) => {
-      if (
-        state.gamePhase === 'start' ||
-        state.activeModal !== 'none' ||
-        state.renderMode !== '3d'
-      ) {
-        return { isPointerLocked: locked };
-      }
-      if (state.isTouchMode) {
-        return { isPointerLocked: false };
-      }
-      return {
-        isPointerLocked: locked,
-        gamePhase: locked ? 'playing' : 'paused',
-      };
-    }),
+  setPointerLocked: (locked) => {
+    const state = get();
+    const next = resolvePointerLockTransition({
+      isNowLocked: Boolean(locked),
+      gamePhase: state.gamePhase,
+      activeModal: state.activeModal,
+      renderMode: state.renderMode,
+      isTouchMode: state.isTouchMode,
+    });
 
-  pauseGame: () => set({ gamePhase: 'paused', isPointerLocked: false }),
+    if (next.shouldExitLock) {
+      exitPointerLockSafe();
+    }
 
-  resumeGame: () => set({ gamePhase: 'playing', activeModal: 'none' }),
+    if (!next.isPointerLocked) {
+      gameInput.resetAllMovement();
+    }
 
-  returnToTitle: () =>
+    set({
+      isPointerLocked: next.isPointerLocked,
+      gamePhase: next.gamePhase,
+      pointerLockError: next.isPointerLocked ? null : state.pointerLockError,
+      hoveredInteractable: next.gamePhase === 'paused' ? null : state.hoveredInteractable,
+    });
+  },
+
+  recordPointerLockError: (message = 'Haz clic nuevamente para retomar el control de la cámara.') => {
+    gameInput.resetAllMovement();
+    set({
+      isPointerLocked: false,
+      pointerLockError: message,
+    });
+  },
+
+  clearPointerLockError: () => set({ pointerLockError: null }),
+
+  handleWindowFocusLoss: () => {
+    gameInput.resetAllMovement();
+    exitPointerLockSafe();
+    const state = get();
+    const pause = shouldPauseOnFocusLoss({
+      gamePhase: state.gamePhase,
+      activeModal: state.activeModal,
+      renderMode: state.renderMode,
+      isTouchMode: state.isTouchMode,
+    });
+
+    set({
+      isPointerLocked: false,
+      hoveredInteractable: null,
+      gamePhase: pause ? 'paused' : state.gamePhase,
+    });
+  },
+
+  pauseGame: () => {
+    exitPointerLockSafe();
+    gameInput.resetAllMovement();
+    set({
+      gamePhase: 'paused',
+      isPointerLocked: false,
+      hoveredInteractable: null,
+    });
+  },
+
+  resumeGame: () => set({ gamePhase: 'playing', activeModal: 'none', pointerLockError: null }),
+
+  returnToTitle: () => {
+    exitPointerLockSafe();
+    gameInput.resetAllMovement();
     set({
       gamePhase: 'start',
       activeModal: 'none',
       isPointerLocked: false,
+      pointerLockError: null,
       hoveredInteractable: null,
       interactionNotice: null,
-    }),
-
-  openModal: (modalName) => {
-    if (typeof document !== 'undefined' && document.pointerLockElement) {
-      document.exitPointerLock?.();
-    }
-    set({ activeModal: modalName, hoveredInteractable: null });
+    });
   },
 
-  closeModal: () => set({ activeModal: 'none' }),
+  openModal: (modalName) => {
+    exitPointerLockSafe();
+    gameInput.resetAllMovement();
+    set((state) => ({
+      activeModal: modalName,
+      bouquetContext: modalName === 'bouquet' ? 'gift' : state.bouquetContext,
+      isPointerLocked: false,
+      pointerLockError: null,
+      hoveredInteractable: null,
+    }));
+  },
+
+  openBouquetModal: (context = 'gift') => {
+    exitPointerLockSafe();
+    gameInput.resetAllMovement();
+    set({
+      activeModal: 'bouquet',
+      bouquetContext: context === 'order' ? 'order' : 'gift',
+      isPointerLocked: false,
+      pointerLockError: null,
+      hoveredInteractable: null,
+    });
+  },
+
+  setBouquetContext: (context) =>
+    set({ bouquetContext: context === 'order' ? 'order' : 'gift' }),
+
+  closeModal: () => set({ activeModal: 'none', pointerLockError: null }),
 
   toggleControlsHelp: () =>
     set((state) => ({ showControlsHelp: !state.showControlsHelp })),

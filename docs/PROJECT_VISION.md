@@ -10,3 +10,11 @@ Crear una experiencia *cozy* web multiplataforma donde cualquier persona pueda e
 2. **Dos modos gráficos equivalentes**: Invernadero 3D en primera persona y Mundo 2D RPG pixel art en Canvas 2D sin WebGL, compartiendo el mismo progreso.
 3. **Taller de ramos creativo**: Composición libre en 4 pasos (flores, envoltorio/cinta, dedicatoria, enlace).
 4. **Regalos sin servidor**: Formato v2 comprimido con `lz-string` en `#/gift/...`, manteniendo compatibilidad con enlaces v1.
+
+
+## Evolución a Petal Valley 2.0 (Fase 6)
+
+Petal Valley evoluciona hacia un simulador cozy de gestión floral y narrativa sin perder su esencia original:
+- **Modo libre intacto**: cultivar las 8 especies y crear regalos personales mediante enlaces `#/gift/...` sigue siendo 100% libre y sin restricciones de nivel ni monedas.
+- **Habitantes y correspondencia**: cinco vecinos originales (Elena, Oliver, Violeta, Arthur y Clara) con 20 capítulos narrativos, cartas de seguimiento, afinidad y **Diario del valle**.
+- **Economía preparatoria**: moneda virtual gratuita **Pétalos** y niveles de florista listos para el futuro Mercado Botánico.

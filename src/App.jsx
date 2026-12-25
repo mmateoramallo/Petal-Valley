@@ -3,7 +3,10 @@ import { AudioSettingsModal } from './components/ui/AudioSettingsModal.jsx';
 import { BouquetModal } from './components/ui/BouquetModal.jsx';
 import { GameHUD } from './components/ui/GameHUD.jsx';
 import { InventoryModal } from './components/ui/InventoryModal.jsx';
+import { JournalModal } from './components/ui/JournalModal.jsx';
 import { MobileControls } from './components/ui/MobileControls.jsx';
+import { OrderBoardModal } from './components/ui/OrderBoardModal.jsx';
+import { OrderCompletionModal } from './components/ui/OrderCompletionModal.jsx';
 import { PauseMenu } from './components/ui/PauseMenu.jsx';
 import { StartScreen } from './components/ui/StartScreen.jsx';
 import { extractGiftTokenFromHash } from './features/gifts/giftCodec.js';
@@ -11,6 +14,11 @@ import { GiftView } from './pages/GiftView.jsx';
 import { useGameStore } from './stores/useGameStore.js';
 import { useGardenStore } from './stores/useGardenStore.js';
 import { audioManager } from './utils/audioManager.js';
+import {
+  exitPointerLockSafe,
+  hasAnyPointerLock,
+  requestPointerLockSafe,
+} from './utils/pointerLockManager.js';
 
 const GreenhouseCanvas = lazy(() =>
   import('./game/world/GreenhouseCanvas.jsx').then((m) => ({
@@ -37,6 +45,9 @@ export function App() {
   const lastActionEvent = useGameStore((s) => s.lastActionEvent);
   const enterGreenhouse = useGameStore((s) => s.enterGreenhouse);
   const resumeGame = useGameStore((s) => s.resumeGame);
+  const setTabVisible = useGameStore((s) => s.setTabVisible);
+  const handleWindowFocusLoss = useGameStore((s) => s.handleWindowFocusLoss);
+  const recordPointerLockError = useGameStore((s) => s.recordPointerLockError);
   const tickGrowth = useGardenStore((s) => s.tickGrowth);
 
   useEffect(() => {
@@ -48,26 +59,63 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const onVisibility = () => {
-      audioManager.setTabPaused(document.visibilityState === 'hidden');
-    };
-    const onPageShow = () => {
+    const syncReturnFocus = () => {
+      const visible = document.visibilityState !== 'hidden';
+      setTabVisible(visible);
+      if (!visible) return;
       audioManager.setTabPaused(false);
-    };
-    const onWindowFocus = () => {
-      if (document.visibilityState === 'visible') {
-        audioManager.setTabPaused(false);
+
+      const st = useGameStore.getState();
+      // Never auto-capture pointer lock on tab/window return.
+      // If a modal is open or game is paused, guarantee cursor is unlocked and visible.
+      if (st.activeModal !== 'none' || st.gamePhase !== 'playing' || st.renderMode !== '3d') {
+        if (hasAnyPointerLock()) {
+          exitPointerLockSafe();
+        }
+        return;
+      }
+
+      // If returning to desktop 3D without an active pointer lock, pause cleanly
+      // so the user can click "Continuar explorando" with a visible cursor.
+      if (!st.isTouchMode && !hasAnyPointerLock()) {
+        handleWindowFocusLoss();
       }
     };
+
+    const onVisibility = () => {
+      const hidden = document.visibilityState === 'hidden';
+      setTabVisible(!hidden);
+      audioManager.setTabPaused(hidden);
+      if (hidden) {
+        handleWindowFocusLoss();
+      } else {
+        syncReturnFocus();
+      }
+    };
+
+    const onWindowBlur = () => {
+      handleWindowFocusLoss();
+    };
+
+    const onPageShow = () => {
+      syncReturnFocus();
+    };
+
+    const onWindowFocus = () => {
+      syncReturnFocus();
+    };
+
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('blur', onWindowBlur);
     window.addEventListener('pageshow', onPageShow);
     window.addEventListener('focus', onWindowFocus);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', onWindowBlur);
       window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener('focus', onWindowFocus);
     };
-  }, []);
+  }, [handleWindowFocusLoss, setTabVisible]);
 
   useEffect(() => {
     if (!lastActionEvent) return;
@@ -87,12 +135,13 @@ export function App() {
   }, []);
 
   const requestLock = () => {
-    if (isTouchMode || renderMode !== '3d') return;
-    try {
-      canvasRef.current?.requestPointerLock?.();
-    } catch {
-      // Fallback: player can click canvas directly
-    }
+    if (isTouchMode || renderMode !== '3d' || !canvasRef.current) return;
+    requestPointerLockSafe(canvasRef.current, {
+      onError: () =>
+        recordPointerLockError(
+          'El navegador necesita un clic adicional en el invernadero para retomar la cámara.'
+        ),
+    });
   };
 
   const handleEnter = () => {
@@ -138,6 +187,9 @@ export function App() {
       <PauseMenu onResume={handleResume} />
       <InventoryModal />
       <BouquetModal />
+      <OrderBoardModal />
+      <OrderCompletionModal />
+      <JournalModal />
       <AudioSettingsModal />
     </main>
   );

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useGameStore } from '../../stores/useGameStore.js';
+import { useProgressionStore } from '../../stores/useProgressionStore.js';
 import { gameInput } from '../../utils/inputController.js';
 import { QuickSoundButton } from './QuickSoundButton.jsx';
 
@@ -16,6 +17,7 @@ export function MobileControls() {
   const toggleEquipWateringCan = useGameStore((s) => s.toggleEquipWateringCan);
   const openModal = useGameStore((s) => s.openModal);
   const pauseGame = useGameStore((s) => s.pauseGame);
+  const hasBoardNotice = useProgressionStore((s) => s.hasBoardNotification());
 
   const [knobOffset, setKnobOffset] = useState({ x: 0, y: 0 });
   const joyPointerId = useRef(null);
@@ -117,6 +119,20 @@ export function MobileControls() {
       {/* Top-right mobile quick menu buttons */}
       <div className="pv-mobile-top-actions">
         <QuickSoundButton compact />
+        <button
+          type="button"
+          className="pv-mobile-pill-btn"
+          onClick={() => openModal('orders')}
+        >
+          ✉️ {hasBoardNotice ? 'Cartas •' : 'Cartas'}
+        </button>
+        <button
+          type="button"
+          className="pv-mobile-pill-btn"
+          onClick={() => openModal('journal')}
+        >
+          📖 Diario
+        </button>
         <button
           type="button"
           className="pv-mobile-pill-btn"

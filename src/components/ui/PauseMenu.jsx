@@ -1,4 +1,9 @@
+import {
+  getLevelProgress,
+  MAX_TRACKED_LEVEL,
+} from '../../features/progression/levelSystem.js';
 import { useGameStore } from '../../stores/useGameStore.js';
+import { useProgressionStore } from '../../stores/useProgressionStore.js';
 
 export function PauseMenu({ onResume }) {
   const gamePhase = useGameStore((s) => s.gamePhase);
@@ -10,18 +15,60 @@ export function PauseMenu({ onResume }) {
   const renderMode = useGameStore((s) => s.renderMode);
   const setRenderMode = useGameStore((s) => s.setRenderMode);
   const capabilities = useGameStore((s) => s.capabilities);
+  const pointerLockError = useGameStore((s) => s.pointerLockError);
+
+  const petals = useProgressionStore((s) => s.petals);
+  const xp = useProgressionStore((s) => s.xp);
 
   if (gamePhase !== 'paused' || activeModal !== 'none') return null;
 
+  const levelProgress = getLevelProgress(xp);
+  const isMaxLevel = levelProgress.level >= MAX_TRACKED_LEVEL;
+  const xpPercent = Math.round(levelProgress.progressRatio * 100);
+
   return (
-    <div className="pv-overlay" role="dialog" aria-label="Juego en pausa">
-      <div className="pv-panel pv-start-card">
+    <div className="pv-overlay" role="dialog" aria-modal="true" aria-label="Juego en pausa">
+      <div className="pv-panel pv-start-card pv-pause-card">
         <span className="pv-badge">Pausa</span>
         <h2 className="pv-title" style={{ fontSize: '2rem' }}>
           Petal Valley
         </h2>
 
-        <div className="pv-settings-row" style={{ marginTop: 14 }}>
+        {/* Compact Florist Status & Petals Balance */}
+        <div className="pv-pause-status-card" aria-label="Resumen de florista">
+          <div className="pv-pause-status-top">
+            <div className="pv-pause-petals" title="Saldo actual de Pétalos">
+              <span aria-hidden="true">🌸</span>
+              <strong>{petals.toLocaleString('es-AR')}</strong>
+              <span>Pétalos</span>
+            </div>
+            <div className="pv-pause-level">
+              <span className="pv-pause-level-badge">Nv. {levelProgress.level}</span>
+              <span className="pv-pause-level-title">{levelProgress.title}</span>
+            </div>
+          </div>
+
+          {isMaxLevel ? (
+            <div className="pv-pause-xp-max">✨ Nivel máximo de florista alcanzado</div>
+          ) : (
+            <div className="pv-pause-xp-wrap">
+              <div className="pv-pause-xp-track" role="progressbar" aria-valuenow={xpPercent} aria-valuemin={0} aria-valuemax={100}>
+                <div className="pv-pause-xp-fill" style={{ width: `${xpPercent}%` }} />
+              </div>
+              <span className="pv-pause-xp-label">
+                {levelProgress.currentLevelXp} / {levelProgress.xpForNextLevel} XP
+              </span>
+            </div>
+          )}
+        </div>
+
+        {pointerLockError && (
+          <div className="pv-pause-hint" role="status">
+            {pointerLockError}
+          </div>
+        )}
+
+        <div className="pv-settings-row" style={{ marginTop: 12 }}>
           <label className="pv-setting-item">
             <span>Calidad gráfica:</span>
             <select
@@ -52,6 +99,20 @@ export function PauseMenu({ onResume }) {
         <div className="pv-pause-actions">
           <button type="button" className="pv-btn" onClick={onResume}>
             Continuar explorando
+          </button>
+          <button
+            type="button"
+            className="pv-btn pv-btn-secondary"
+            onClick={() => openModal('orders')}
+          >
+            ✉️ Cartas del valle
+          </button>
+          <button
+            type="button"
+            className="pv-btn pv-btn-secondary"
+            onClick={() => openModal('journal')}
+          >
+            📖 Diario del valle
           </button>
           <button
             type="button"

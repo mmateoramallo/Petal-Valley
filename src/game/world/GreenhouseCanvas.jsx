@@ -40,31 +40,23 @@ function DevDiagnosticsProbe() {
 export function GreenhouseCanvas({ onCanvasReady }) {
   const getResolvedGraphics = useGameStore((s) => s.getResolvedGraphics);
   const isTabVisible = useGameStore((s) => s.isTabVisible);
-  const setTabVisible = useGameStore((s) => s.setTabVisible);
   const recordContextLoss = useGameStore((s) => s.recordContextLoss);
 
   const profile = getResolvedGraphics();
   const glRef = useRef(null);
   const lossTimerRef = useRef(null);
 
-  useEffect(() => {
-    const onVisibilityChange = () => {
-      setTabVisible(document.visibilityState !== 'hidden');
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
-  }, [setTabVisible]);
-
-  // Dispose WebGL renderer & clear timers when unmounting (e.g. switching to 2D)
+  // Dispose WebGL renderer, clear canvas ref & timers when unmounting (e.g. switching to 2D)
   useEffect(() => {
     return () => {
+      onCanvasReady?.(null);
       if (lossTimerRef.current) clearTimeout(lossTimerRef.current);
       if (glRef.current) {
         glRef.current.dispose();
         glRef.current = null;
       }
     };
-  }, []);
+  }, [onCanvasReady]);
 
   return (
     <div className="pv-canvas-wrapper">

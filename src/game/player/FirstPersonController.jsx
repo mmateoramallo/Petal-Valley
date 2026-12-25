@@ -5,6 +5,11 @@ import { PLAYER_CONFIG } from '../../constants/gameConfig.js';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { resolvePlayerMovement } from '../../utils/collision.js';
 import { gameInput } from '../../utils/inputController.js';
+import {
+  exitPointerLockSafe,
+  isPointerLockedTo,
+  requestPointerLockSafe,
+} from '../../utils/pointerLockManager.js';
 
 const MOUSE_SENSITIVITY = 0.0022;
 const TOUCH_LOOK_SENSITIVITY = 0.0042;
@@ -21,6 +26,8 @@ export function FirstPersonController() {
   const isTouchMode = useGameStore((s) => s.isTouchMode);
   const isTabVisible = useGameStore((s) => s.isTabVisible);
   const setPointerLocked = useGameStore((s) => s.setPointerLocked);
+  const recordPointerLockError = useGameStore((s) => s.recordPointerLockError);
+  const pauseGame = useGameStore((s) => s.pauseGame);
   const toggleControlsHelp = useGameStore((s) => s.toggleControlsHelp);
   const toggleEquipWateringCan = useGameStore((s) => s.toggleEquipWateringCan);
   const toggleDiagnostics = useGameStore((s) => s.toggleDiagnostics);
@@ -55,14 +62,20 @@ export function FirstPersonController() {
     const domElement = gl.domElement;
 
     const onPointerLockChange = () => {
-      const locked = document.pointerLockElement === domElement;
+      const locked = isPointerLockedTo(domElement);
       setPointerLocked(locked);
     };
 
+    const onPointerLockError = () => {
+      recordPointerLockError('No se pudo capturar el cursor todavía. Haz clic de nuevo para continuar.');
+    };
+
     const onMouseMove = (e) => {
-      if (document.pointerLockElement !== domElement) return;
+      if (!isPointerLockedTo(domElement)) return;
       const state = useGameStore.getState();
-      if (state.gamePhase !== 'playing' || state.activeModal !== 'none') return;
+      if (state.gamePhase !== 'playing' || state.activeModal !== 'none' || !state.isTabVisible) {
+        return;
+      }
 
       eulerRef.current.y -= e.movementX * MOUSE_SENSITIVITY;
       eulerRef.current.x = Math.max(
@@ -77,22 +90,33 @@ export function FirstPersonController() {
       if (
         state.gamePhase === 'playing' &&
         state.activeModal === 'none' &&
-        document.pointerLockElement !== domElement
+        state.isTabVisible &&
+        !isPointerLockedTo(domElement)
       ) {
-        domElement.requestPointerLock?.();
+        requestPointerLockSafe(domElement, {
+          onError: () =>
+            recordPointerLockError(
+              'El navegador bloqueó temporalmente el cursor. Haz clic una vez más para retomar la cámara.'
+            ),
+        });
       }
     };
 
     document.addEventListener('pointerlockchange', onPointerLockChange);
+    document.addEventListener('pointerlockerror', onPointerLockError);
     document.addEventListener('mousemove', onMouseMove);
     domElement.addEventListener('click', onCanvasClick);
 
     return () => {
       document.removeEventListener('pointerlockchange', onPointerLockChange);
+      document.removeEventListener('pointerlockerror', onPointerLockError);
       document.removeEventListener('mousemove', onMouseMove);
       domElement.removeEventListener('click', onCanvasClick);
+      if (isPointerLockedTo(domElement)) {
+        exitPointerLockSafe();
+      }
     };
-  }, [camera, gl, isTouchMode, setPointerLocked]);
+  }, [camera, gl, isTouchMode, recordPointerLockError, setPointerLocked]);
 
   // Keyboard movement & shortcut listeners
   useEffect(() => {
@@ -120,6 +144,14 @@ export function FirstPersonController() {
 
     const onKeyDown = (e) => {
       const state = useGameStore.getState();
+      if (e.code === 'Escape' && !e.repeat) {
+        if (state.gamePhase === 'playing' && state.activeModal === 'none') {
+          if (!isPointerLockedTo(gl.domElement)) {
+            pauseGame();
+          }
+        }
+        return;
+      }
       if (e.code === 'F3' && !e.repeat) {
         e.preventDefault();
         toggleDiagnostics();
@@ -137,12 +169,20 @@ export function FirstPersonController() {
         }
         return;
       }
+      if (e.code === 'KeyJ' && !e.repeat && state.gamePhase === 'playing') {
+        if (state.activeModal === 'journal') {
+          state.closeModal();
+        } else if (state.activeModal === 'none') {
+          openModal('journal');
+        }
+        return;
+      }
       if (e.code === 'KeyQ' && !e.repeat && state.gamePhase === 'playing' && state.activeModal === 'none') {
         toggleEquipWateringCan();
         return;
       }
       const action = mapCodeToAction(e.code);
-      if (action) {
+      if (action && state.gamePhase === 'playing' && state.activeModal === 'none' && state.isTabVisible) {
         gameInput.setKeyboardKey(action, true);
       }
     };
@@ -154,18 +194,14 @@ export function FirstPersonController() {
       }
     };
 
-    const resetAll = () => gameInput.resetAllMovement();
-
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
-    window.addEventListener('blur', resetAll);
 
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
-      window.removeEventListener('blur', resetAll);
     };
-  }, [openModal, toggleControlsHelp, toggleEquipWateringCan]);
+  }, [gl, openModal, pauseGame, toggleControlsHelp, toggleDiagnostics, toggleEquipWateringCan]);
 
   useEffect(() => {
     if (gamePhase !== 'playing' || activeModal !== 'none') {

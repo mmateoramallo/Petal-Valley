@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { FLOWER_SPECIES } from '../../constants/gameConfig.js';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { useGardenStore } from '../../stores/useGardenStore.js';
+import { useProgressionStore } from '../../stores/useProgressionStore.js';
 import { PixelFlowerIcon } from './PixelFlowerIcon.jsx';
 
 export function InventoryModal() {
@@ -14,6 +15,7 @@ export function InventoryModal() {
 
   const inventory = useGardenStore((s) => s.inventory);
   const resetProgress = useGardenStore((s) => s.resetProgress);
+  const resetProgression = useProgressionStore((s) => s.resetProgression);
   const showNotice = useGameStore((s) => s.showNotice);
 
   const [confirmReset, setConfirmReset] = useState(false);
@@ -24,8 +26,9 @@ export function InventoryModal() {
 
   const handleReset = () => {
     resetProgress();
+    resetProgression();
     setConfirmReset(false);
-    showNotice('Progreso reiniciado', 'Tu mochila y las plantas volvieron al estado inicial.');
+    showNotice('Progreso reiniciado', 'Tu mochila, plantas y diario volvieron al estado inicial.');
   };
 
   return (

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44" width="96" height="88" shape-rendering="crispEdges" role="img" aria-label="Tablón Cartas del valle">
+  <!-- Ground shadow -->
+  <rect x="6" y="39" width="36" height="4" fill="#2e1d10" opacity="0.28"/>
+  <!-- Wooden support posts & feet -->
+  <rect x="9" y="29" width="4" height="11" fill="#6b4428"/>
+  <rect x="10" y="29" width="2" height="11" fill="#825534"/>
+  <rect x="35" y="29" width="4" height="11" fill="#6b4428"/>
+  <rect x="36" y="29" width="2" height="11" fill="#825534"/>
+  <rect x="7" y="38" width="8" height="2" fill="#52331c"/>
+  <rect x="33" y="38" width="8" height="2" fill="#52331c"/>
+  <!-- Small wooden shelf bar under board -->
+  <rect x="8" y="29" width="32" height="2" fill="#5c3a21"/>
+  <!-- Main outer timber frame -->
+  <rect x="4" y="5" width="40" height="25" fill="#784d2d"/>
+  <rect x="5" y="6" width="38" height="23" fill="#94623c"/>
+  <!-- Subtle pitched wood top trim -->
+  <rect x="2" y="3" width="44" height="3" fill="#633e23"/>
+  <rect x="3" y="2" width="42" height="2" fill="#825534"/>
+  <!-- Cork / warm linen interior board -->
+  <rect x="7" y="8" width="34" height="19" fill="#cca67a"/>
+  <rect x="8" y="9" width="32" height="17" fill="#d9b68c"/>
+  <!-- Pinned Letter 1 (cream parchment with rose wax seal) -->
+  <rect x="10" y="10" width="9" height="11" fill="#fbf3e4"/>
+  <rect x="11" y="12" width="7" height="1" fill="#bca48a"/>
+  <rect x="11" y="14" width="6" height="1" fill="#bca48a"/>
+  <rect x="11" y="16" width="5" height="1" fill="#bca48a"/>
+  <rect x="14" y="10" width="1" height="1" fill="#c95b6b"/>
+  <rect x="16" y="18" width="2" height="2" fill="#c95b6b"/>
+  <!-- Pinned Envelope 2 (soft linen with sage seal) -->
+  <rect x="21" y="11" width="10" height="7" fill="#f5ead4"/>
+  <rect x="21" y="11" width="10" height="1" fill="#dfd0b4"/>
+  <rect x="22" y="12" width="2" height="1" fill="#d4c2a3"/>
+  <rect x="28" y="12" width="2" height="1" fill="#d4c2a3"/>
+  <rect x="24" y="13" width="4" height="1" fill="#d4c2a3"/>
+  <rect x="25" y="13" width="2" height="2" fill="#6d8f58"/>
+  <!-- Pinned Note 3 (warm yellow note) -->
+  <rect x="32" y="10" width="7" height="9" fill="#fcecc9"/>
+  <rect x="33" y="12" width="5" height="1" fill="#bfa77c"/>
+  <rect x="33" y="14" width="4" height="1" fill="#bfa77c"/>
+  <rect x="35" y="10" width="1" height="1" fill="#5d7fa3"/>
+  <!-- Pinned Small Card 4 (bottom middle) -->
+  <rect x="22" y="20" width="9" height="5" fill="#fdf6ec"/>
+  <rect x="23" y="22" width="6" height="1" fill="#c4ae92"/>
+  <rect x="26" y="20" width="1" height="1" fill="#d97852"/>
+  <!-- Botanical ivy vine & tiny blossoms draping top-left corner -->
+  <rect x="3" y="4" width="5" height="2" fill="#5c8549"/>
+  <rect x="4" y="6" width="3" height="3" fill="#6f9e59"/>
+  <rect x="5" y="9" width="2" height="3" fill="#5c8549"/>
+  <rect x="8" y="4" width="4" height="2" fill="#6f9e59"/>
+  <rect x="6" y="5" width="2" height="2" fill="#f2b8c6"/>
+  <rect x="39" y="4" width="5" height="2" fill="#5c8549"/>
+  <rect x="41" y="6" width="3" height="3" fill="#6f9e59"/>
+  <rect x="40" y="5" width="2" height="2" fill="#ffe082"/>
+</svg>

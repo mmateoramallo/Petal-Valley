@@ -72,6 +72,19 @@ export const GROWTH_STAGES = {
  */
 export const GROWTH_CYCLE_MS = 15000;
 
+export const FLOWER_COLOR_LABELS = {
+  warm: 'Tonos cálidos',
+  cool: 'Tonos frescos',
+  neutral: 'Tonos claros',
+  red: 'Rojo',
+  coral: 'Coral',
+  pink: 'Rosado',
+  yellow: 'Amarillo',
+  gold: 'Dorado',
+  white: 'Blanco',
+  purple: 'Violeta',
+};
+
 export const FLOWER_SPECIES = {
   rose: {
     id: 'rose',
@@ -79,6 +92,7 @@ export const FLOWER_SPECIES = {
     shortName: 'Rosa',
     color: '#d94b5a',
     accentColor: '#f7a1aa',
+    colorTags: ['warm', 'red', 'pink'],
     description: 'Pétalos suaves de rojo cálido, símbolo de cariño y gratitud.',
   },
   tulip: {
@@ -87,6 +101,7 @@ export const FLOWER_SPECIES = {
     shortName: 'Tulipán',
     color: '#f2a638',
     accentColor: '#ffe082',
+    colorTags: ['warm', 'yellow', 'gold'],
     description: 'Copas luminosas que se abren con la luz del invernadero.',
   },
   daisy: {
@@ -95,6 +110,7 @@ export const FLOWER_SPECIES = {
     shortName: 'Margarita',
     color: '#fff8ee',
     accentColor: '#f4c542',
+    colorTags: ['neutral', 'white', 'yellow'],
     description: 'Sencilla, alegre y fresca como una mañana de primavera.',
   },
   sunflower: {
@@ -103,6 +119,7 @@ export const FLOWER_SPECIES = {
     shortName: 'Girasol',
     color: '#f5b82e',
     accentColor: '#5c3a21',
+    colorTags: ['warm', 'yellow', 'gold'],
     description: 'Sigue los rayos del sol que atraviesan el techo de vidrio.',
   },
   lavender: {
@@ -111,6 +128,7 @@ export const FLOWER_SPECIES = {
     shortName: 'Lavanda',
     color: '#9b72cf',
     accentColor: '#c9b1eb',
+    colorTags: ['cool', 'purple'],
     description: 'Espigas violetas de aroma relajante y sereno.',
   },
   red_spider_lily: {
@@ -120,6 +138,7 @@ export const FLOWER_SPECIES = {
     scientificName: 'Lycoris radiata',
     color: '#d62839',
     accentColor: '#ff758f',
+    colorTags: ['warm', 'red'],
     description: 'Tallo esbelto coronado por pétalos rojos curvados y largos estambres radiales.',
   },
   chrysanthemum: {
@@ -129,6 +148,7 @@ export const FLOWER_SPECIES = {
     scientificName: 'Chrysanthemum morifolium',
     color: '#e87a64',
     accentColor: '#ffd0b8',
+    colorTags: ['warm', 'coral', 'pink'],
     description: 'Pompón frondoso de pétalos suaves en tonos coral y durazno, símbolo de alegría serena.',
   },
   white_lily: {
@@ -138,6 +158,7 @@ export const FLOWER_SPECIES = {
     scientificName: 'Lilium candidum',
     color: '#fdfbf5',
     accentColor: '#f2cf5b',
+    colorTags: ['neutral', 'white'],
     description: 'Elegantes pétalos blancos en estrella con corazón dorado y aroma delicado.',
   },
 };
@@ -245,6 +266,8 @@ export const PLANTER_BEDS_CONFIG = [
   },
 ];
 
+export const ORDER_BOARD_POSITION = [-2.95, 0, -4.7];
+
 export const WORLD_COLLIDERS = [
   { id: 'planter-left-1', minX: -4.1, maxX: -2.0, minZ: 3.1, maxZ: 5.1 },
   { id: 'planter-left-2', minX: -4.1, maxX: -2.0, minZ: 0.2, maxZ: 2.2 },
@@ -261,6 +284,7 @@ export const WORLD_COLLIDERS = [
   { id: 'shelf-right-2', minX: 4.65, maxX: 5.4, minZ: -3.5, maxZ: -0.5 },
 
   { id: 'bouquet-table', minX: -1.35, maxX: 1.35, minZ: -5.3, maxZ: -4.1 },
+  { id: 'order-board', minX: -3.65, maxX: -2.25, minZ: -5.05, maxZ: -4.35 },
 
   { id: 'back-shelf-left', minX: -4.8, maxX: -2.5, minZ: -7.4, maxZ: -6.5 },
   { id: 'back-shelf-right', minX: 2.5, maxX: 4.8, minZ: -7.4, maxZ: -6.5 },

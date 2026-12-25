@@ -39,4 +39,15 @@ describe('collision utilities', () => {
     // Workbench maxZ is -4.1; with player radius 0.38, player stops at -3.72
     expect(next.z).toBeGreaterThanOrEqual(-4.1 + PLAYER_CONFIG.radius - 0.001);
   });
+
+  it('prevents walking through the Order Board while keeping corridor to workbench open', () => {
+    const start = { x: -2.95, z: -3.6 };
+    const next = resolvePlayerMovement(start, 0, -0.7);
+    // Order board maxZ is -4.35; player stops cleanly at -4.35 + 0.38 = -3.97
+    expect(next.z).toBeGreaterThanOrEqual(-4.35 + PLAYER_CONFIG.radius - 0.001);
+
+    // Walkway between Order Board (maxX -2.25) and Workbench (minX -1.35) is clear
+    const corridor = resolvePlayerMovement({ x: -1.8, z: -4.0 }, 0, -0.7);
+    expect(corridor.z).toBeCloseTo(-4.7, 3);
+  });
 });

@@ -12,6 +12,7 @@
 - **Fase 4.2**: Corrección responsive horizontal/vertical del Taller Botánico y compatibilidad de audio en iOS *(Completada)*
 - **Fase 5**: Proporciones finales del Taller Botánico, formato de regalos compacto v3, experiencia de regalo en 5 etapas y preparación para despliegue en Cloudflare Pages *(Completada)*
 - **Fase 5.1**: Ampliación de variedad floral (+50% flores por cantero, 38 plantas totales) con **Crisantemo Coral** (`chrysanthemum`) y **Lirio Blanco** (`white_lily`) *(Completada)*
+- **Fase 6 (Petal Valley 2.0)**: **Cartas del valle**, narrativa extensible con 5 personajes originales, 15 retratos pixel art, 20 capítulos narrativos, tablón físico 2D/3D, encargos narrativos y recurrentes, Taller Botánico en modo encargo y modo libre simultáneo, Pétalos, niveles de florista, afinidad y **Diario del valle** *(Completada · Pendiente de aprobación local antes de desplegar)*
 
 ## Instalación y ejecución
 
@@ -52,3 +53,7 @@ npm run build
 - [Recursos y licencias](docs/ASSETS.md)
 - [Registro de desarrollo](docs/DEVELOPMENT_LOG.md)
 - [Guía de despliegue (Cloudflare Pages)](docs/DEPLOYMENT.md)
+- [Narrativa y 20 capítulos](docs/NARRATIVE.md)
+- [Personajes y retratos](docs/CHARACTERS.md)
+- [Bucle de juego](docs/GAMEPLAY_LOOP.md)
+- [Economía y progresión](docs/ECONOMY.md)

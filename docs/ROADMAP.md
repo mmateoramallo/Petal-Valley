@@ -18,3 +18,11 @@
   - Códec de regalos compacto v3 (retrocompatible con v1 y v2) con protección contra enlaces manipulados o sobredimensionados.
   - Experiencia del destinatario rediseñada en 5 etapas (`GiftView.jsx`) sin cargar motores 2D/3D.
   - Metadatos Open Graph, favicon, vista previa social y documentación lista para Cloudflare Pages (`docs/DEPLOYMENT.md`).
+
+- **Fase 6 — Petal Valley 2.0: Cartas del valle, narrativa y gestión floral** *(Completada · En verificación local)*
+  - **6A**: Auditoría, etiquetas de color en `FLOWER_SPECIES`, catálogo de 5 personajes, 15 retratos originales pixel art SVG en `public/assets/characters/npcs/`, 20 capítulos narrativos y motor secuencial.
+  - **6B**: Tablón físico artesanal **Cartas del valle** en `X = -2.95, Z = -4.70` (objeto 3D `OrderBoard.jsx` + sprite 2D `order_board_2d.svg` + colisionador e interacción unificada) e interfaz epistolar inmersiva.
+  - **6C**: Pedidos narrativos + recurrentes adaptados al nivel, aceptación/abandono sin penalización y validador flexible de 6 tipos de requisitos objetivos.
+  - **6D**: Integración de doble contexto (*Regalo personal* y *Encargo*) en `BouquetModal.jsx` con requisitos en tiempo real, entrega atómica sin duplicados (`orderService.js`) y secuencia emotiva `OrderCompletionModal.jsx`.
+  - **6E**: Moneda **Pétalos**, experiencia y niveles de florista (1–20), afinidad con vecinos, **Diario del valle** (`JournalModal.jsx`) y persistencia versionada v2 con migración segura desde v1.0.
+  - **6F**: Nuevos efectos de sonido reutilizando el único `AudioContext` compatible con iOS/Android, responsive móvil/escritorio, 57 pruebas unitarias aprobadas y documentación completa.

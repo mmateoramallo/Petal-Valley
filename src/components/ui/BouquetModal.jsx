@@ -15,17 +15,32 @@ import {
   updateFlowerInComposition,
 } from '../../features/bouquet/bouquetEditorLogic.js';
 import { encodeGiftToHash } from '../../features/gifts/giftCodec.js';
+import { getCharacterById } from '../../features/characters/characterCatalog.js';
+import { deliverActiveOrder } from '../../features/orders/orderService.js';
+import { validateBouquetForOrder } from '../../features/orders/orderValidation.js';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { useGardenStore } from '../../stores/useGardenStore.js';
+import { useProgressionStore } from '../../stores/useProgressionStore.js';
 import { audioManager } from '../../utils/audioManager.js';
+import { CharacterPortrait } from './CharacterPortrait.jsx';
+import { OrderRequirements } from './OrderRequirements.jsx';
 
 export function BouquetModal() {
   const activeModal = useGameStore((s) => s.activeModal);
+  const bouquetContext = useGameStore((s) => s.bouquetContext);
+  const setBouquetContext = useGameStore((s) => s.setBouquetContext);
+  const openModal = useGameStore((s) => s.openModal);
   const closeModal = useGameStore((s) => s.closeModal);
   const showNotice = useGameStore((s) => s.showNotice);
 
   const inventory = useGardenStore((s) => s.inventory);
   const consumeFlowersForBouquet = useGardenStore((s) => s.consumeFlowersForBouquet);
+
+  const activeOrder = useProgressionStore((s) => s.activeOrder);
+  const isDelivering = useProgressionStore((s) => s.isDelivering);
+
+  const isOrderMode = bouquetContext === 'order' && Boolean(activeOrder);
+  const orderCharacter = activeOrder ? getCharacterById(activeOrder.characterId) : null;
 
   const [step, setStep] = useState(1);
   const [items, setItems] = useState([]);
@@ -80,6 +95,10 @@ export function BouquetModal() {
   const selectedFlower = useMemo(
     () => items.find((i) => i.uid === selectedUid) || null,
     [items, selectedUid]
+  );
+  const orderValidation = useMemo(
+    () => (isOrderMode && activeOrder ? validateBouquetForOrder(activeOrder, { items, wrapping, ribbon }) : null),
+    [isOrderMode, activeOrder, items, wrapping, ribbon]
   );
 
   if (activeModal !== 'bouquet') return null;
@@ -308,6 +327,42 @@ export function BouquetModal() {
     closeModal();
   };
 
+  const handleDeliverOrder = () => {
+    if (!isOrderMode || !activeOrder || isDelivering) return;
+    setErrorMsg('');
+
+    const res = deliverActiveOrder({ items, wrapping, ribbon });
+    if (!res.ok) {
+      setErrorMsg(res.reason || 'El ramo todavía no cumple todos los requisitos.');
+      return;
+    }
+
+    audioManager.playSfx('orderDeliver');
+    if (res.completion?.leveledUp) {
+      setTimeout(() => audioManager.playSfx('levelUp'), 380);
+    }
+
+    // Reset local studio state and transition smoothly to the warm completion modal
+    setStep(1);
+    setItems([]);
+    setUndoStack([]);
+    setRedoStack([]);
+    setSelectedUid(null);
+    setCraftedLink('');
+    setErrorMsg('');
+    openModal('order-complete');
+  };
+
+  const handleSwitchContext = (nextCtx) => {
+    if (craftedLink) return;
+    audioManager.playSfx('menu');
+    setErrorMsg('');
+    if (nextCtx === 'order' && step > 3) {
+      setStep(3);
+    }
+    setBouquetContext(nextCtx);
+  };
+
   return (
     <div className="pv-workshop-backdrop" role="dialog" aria-label="Taller artesanal de ramos">
       <div className="pv-workshop-shell">
@@ -318,19 +373,30 @@ export function BouquetModal() {
             <div className="pv-workshop-brand-text">
               <h2 className="pv-workshop-title">Taller Botánico</h2>
               <div className="pv-workshop-steps">
-                {[
-                  [1, '1. Jarrón'],
-                  [2, '2. Papel'],
-                  [3, '3. Tarjeta'],
-                  [4, '4. Regalo'],
-                ].map(([num, label]) => (
+                {(isOrderMode
+                  ? [
+                      [1, '1. Jarrón'],
+                      [2, '2. Papel'],
+                      [3, '3. Entregar'],
+                    ]
+                  : [
+                      [1, '1. Jarrón'],
+                      [2, '2. Papel'],
+                      [3, '3. Tarjeta'],
+                      [4, '4. Regalo'],
+                    ]
+                ).map(([num, label]) => (
                   <button
                     key={num}
                     type="button"
-                    disabled={Boolean(craftedLink) || (num > 1 && items.length === 0) || num === 4}
+                    disabled={
+                      Boolean(craftedLink) ||
+                      (num > 1 && items.length === 0) ||
+                      (!isOrderMode && num === 4)
+                    }
                     className={`pv-step-chip ${step === num ? 'is-active' : ''}`}
                     onClick={() => {
-                      if (!craftedLink && num < 4) {
+                      if (!craftedLink && (isOrderMode || num < 4)) {
                         audioManager.playSfx('menu');
                         setStep(num);
                       }
@@ -342,6 +408,25 @@ export function BouquetModal() {
               </div>
             </div>
           </div>
+
+          {activeOrder && !craftedLink && (
+            <div className="pv-workshop-mode-switch" role="group" aria-label="Modo del taller">
+              <button
+                type="button"
+                className={`pv-mode-chip ${!isOrderMode ? 'is-active' : ''}`}
+                onClick={() => handleSwitchContext('gift')}
+              >
+                🎁 Regalo personal
+              </button>
+              <button
+                type="button"
+                className={`pv-mode-chip ${isOrderMode ? 'is-active' : ''}`}
+                onClick={() => handleSwitchContext('order')}
+              >
+                ✉️ Encargo de {orderCharacter?.name || 'Cliente'}
+              </button>
+            </div>
+          )}
 
           <div className="pv-workshop-top-tools">
             {step === 1 && (
@@ -388,6 +473,28 @@ export function BouquetModal() {
             </button>
           </div>
         </header>
+
+        {/* Contextual Order Requirements Bar (only in Order mode) */}
+        {isOrderMode && activeOrder && (
+          <div className={`pv-order-context-bar ${orderValidation?.ok ? 'is-ready' : ''}`}>
+            <div className="pv-order-context-client">
+              <CharacterPortrait
+                characterId={activeOrder.characterId}
+                expression={orderValidation?.ok ? 'happy' : 'neutral'}
+                size={36}
+              />
+              <div>
+                <strong>Encargo de {orderCharacter?.name}</strong>
+                <span>{activeOrder.title}</span>
+              </div>
+            </div>
+            <OrderRequirements
+              requirements={activeOrder.requirements}
+              validation={orderValidation}
+              compact
+            />
+          </div>
+        )}
 
         {/* STEP 1: COMPOSITION */}
         {step === 1 && (
@@ -611,14 +718,14 @@ export function BouquetModal() {
                     setStep(3);
                   }}
                 >
-                  Tarjeta →
+                  {isOrderMode ? 'Revisar y entregar →' : 'Tarjeta →'}
                 </button>
               </div>
             </aside>
           </div>
         )}
 
-        {/* STEP 3: STATIONERY DEDICATION */}
+        {/* STEP 3: STATIONERY DEDICATION (Gift) OR ORDER DELIVERY (Order) */}
         {step === 3 && (
           <div className="pv-workshop-body pv-workshop-split">
             <section className="pv-composition-workspace pv-step3-preview">
@@ -634,63 +741,124 @@ export function BouquetModal() {
             </section>
 
             <aside className="pv-craft-panel">
-              <div className="pv-stationery-card">
-                <div className="pv-stationery-flourish">❦ Tarjeta de regalo ❦</div>
-                <label className="pv-stationery-field">
-                  <span>Para:</span>
-                  <input
-                    type="text"
-                    placeholder="Nombre de esa persona especial"
-                    maxLength={GIFT_LIMITS.maxRecipientLength}
-                    value={recipient}
-                    onChange={(e) => setRecipient(e.target.value)}
-                  />
-                </label>
+              {isOrderMode && activeOrder ? (
+                <div className="pv-order-deliver-card">
+                  <div className="pv-order-deliver-head">
+                    <CharacterPortrait
+                      characterId={activeOrder.characterId}
+                      expression={orderValidation?.ok ? 'happy' : 'neutral'}
+                      size={58}
+                    />
+                    <div>
+                      <span className="pv-letter-badge is-story">Entrega de encargo</span>
+                      <h3>{activeOrder.title}</h3>
+                      <div className="pv-letter-from">Para {orderCharacter?.name}</div>
+                    </div>
+                  </div>
 
-                <label className="pv-stationery-field">
-                  <span>Dedicatoria:</span>
-                  <textarea
-                    rows={3}
-                    placeholder="Escribe unas palabras cálidas..."
-                    maxLength={GIFT_LIMITS.maxMessageLength}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
+                  <OrderRequirements
+                    requirements={activeOrder.requirements}
+                    validation={orderValidation}
                   />
-                </label>
 
-                <label className="pv-stationery-field">
-                  <span>Con cariño:</span>
-                  <input
-                    type="text"
-                    placeholder="Tu nombre"
-                    maxLength={GIFT_LIMITS.maxSenderLength}
-                    value={sender}
-                    onChange={(e) => setSender(e.target.value)}
-                  />
-                </label>
-                <div className="pv-stationery-count">
-                  {message.length}/{GIFT_LIMITS.maxMessageLength}
+                  {orderValidation && !orderValidation.ok && (
+                    <div className="pv-order-missing-box">
+                      <strong>Falta completar:</strong>
+                      <ul>
+                        {orderValidation.missingReasons.map((reason, idx) => (
+                          <li key={idx}>{reason}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div className="pv-letter-rewards pv-letter-rewards-lg">
+                    <span>🌸 {activeOrder.rewards.petals} Pétalos</span>
+                    <span>✨ +{activeOrder.rewards.xp} XP</span>
+                    <span>🌿 +{activeOrder.rewards.affinity} afinidad</span>
+                  </div>
+
+                  {errorMsg && <div className="pv-error-banner">{errorMsg}</div>}
+
+                  <div className="pv-craft-nav">
+                    <button
+                      type="button"
+                      className="pv-btn pv-btn-secondary pv-btn-compact-mobile"
+                      onClick={() => setStep(2)}
+                    >
+                      ← Papel
+                    </button>
+                    <button
+                      type="button"
+                      className="pv-btn pv-btn-primary pv-btn-compact-mobile"
+                      disabled={isDelivering || !orderValidation?.ok}
+                      onClick={handleDeliverOrder}
+                    >
+                      {isDelivering ? 'Entregando...' : '💐 Entregar encargo'}
+                    </button>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <>
+                  <div className="pv-stationery-card">
+                    <div className="pv-stationery-flourish">❦ Tarjeta de regalo ❦</div>
+                    <label className="pv-stationery-field">
+                      <span>Para:</span>
+                      <input
+                        type="text"
+                        placeholder="Nombre de esa persona especial"
+                        maxLength={GIFT_LIMITS.maxRecipientLength}
+                        value={recipient}
+                        onChange={(e) => setRecipient(e.target.value)}
+                      />
+                    </label>
 
-              {errorMsg && <div className="pv-error-banner">{errorMsg}</div>}
+                    <label className="pv-stationery-field">
+                      <span>Dedicatoria:</span>
+                      <textarea
+                        rows={3}
+                        placeholder="Escribe unas palabras cálidas..."
+                        maxLength={GIFT_LIMITS.maxMessageLength}
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                      />
+                    </label>
 
-              <div className="pv-craft-nav">
-                <button
-                  type="button"
-                  className="pv-btn pv-btn-secondary pv-btn-compact-mobile"
-                  onClick={() => setStep(2)}
-                >
-                  ← Papel
-                </button>
-                <button
-                  type="button"
-                  className="pv-btn pv-btn-compact-mobile"
-                  onClick={handleConfirm}
-                >
-                  💐 Terminar regalo
-                </button>
-              </div>
+                    <label className="pv-stationery-field">
+                      <span>Con cariño:</span>
+                      <input
+                        type="text"
+                        placeholder="Tu nombre"
+                        maxLength={GIFT_LIMITS.maxSenderLength}
+                        value={sender}
+                        onChange={(e) => setSender(e.target.value)}
+                      />
+                    </label>
+                    <div className="pv-stationery-count">
+                      {message.length}/{GIFT_LIMITS.maxMessageLength}
+                    </div>
+                  </div>
+
+                  {errorMsg && <div className="pv-error-banner">{errorMsg}</div>}
+
+                  <div className="pv-craft-nav">
+                    <button
+                      type="button"
+                      className="pv-btn pv-btn-secondary pv-btn-compact-mobile"
+                      onClick={() => setStep(2)}
+                    >
+                      ← Papel
+                    </button>
+                    <button
+                      type="button"
+                      className="pv-btn pv-btn-compact-mobile"
+                      onClick={handleConfirm}
+                    >
+                      💐 Terminar regalo
+                    </button>
+                  </div>
+                </>
+              )}
             </aside>
           </div>
         )}

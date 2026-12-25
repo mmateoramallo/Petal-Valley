@@ -8,6 +8,7 @@ import { FLOWER_SPECIES, GROWTH_STAGES, PLANTER_BEDS_CONFIG } from '../constants
 export const WORLD_INTERACT_POINTS = [
   { id: 'watering-can', x: 4.18, z: 2.25, radius: 1.65, type: 'watering-can' },
   { id: 'bouquet-workbench', x: 0, z: -4.7, radius: 1.9, type: 'bouquet' },
+  { id: 'order-board', x: -2.95, z: -4.7, radius: 1.85, type: 'order-board' },
   { id: 'entrance-door', x: 0, z: 7.1, radius: 1.45, type: 'door' },
 ];
 
@@ -91,6 +92,12 @@ export function findNearestInteractable2D(playerPos, plants, stateFlags = {}) {
           prompt: 'Preparar ramo',
           subtitle: 'Taller de creación de ramos',
         };
+      } else if (pt.type === 'order-board') {
+        best = {
+          ...pt,
+          prompt: 'Leer Cartas del valle',
+          subtitle: 'Tablón de encargos florales',
+        };
       } else {
         best = {
           ...pt,
@@ -152,6 +159,13 @@ export function findTappedInteractable2D(tapWorldPos, playerPos, plants, stateFl
           ...pt,
           prompt: 'Preparar ramo',
           subtitle: 'Taller de creación de ramos',
+        };
+      }
+      if (pt.type === 'order-board') {
+        return {
+          ...pt,
+          prompt: 'Leer Cartas del valle',
+          subtitle: 'Tablón de encargos florales',
         };
       }
       return {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FLOWER_SPECIES,
   GROWTH_STAGES,
+  ORDER_BOARD_POSITION,
   PLANTER_BEDS_CONFIG,
   PLAYER_CONFIG,
 } from '../../constants/gameConfig.js';
@@ -26,6 +27,7 @@ import {
 } from '../../game2d/world2dInteractions.js';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { useGardenStore } from '../../stores/useGardenStore.js';
+import { useProgressionStore } from '../../stores/useProgressionStore.js';
 import { clamp, resolvePlayerMovement } from '../../utils/collision.js';
 import { gameInput } from '../../utils/inputController.js';
 import { QuickSoundButton } from '../ui/QuickSoundButton.jsx';
@@ -95,6 +97,11 @@ export function Greenhouse2DView() {
   const inventory = useGardenStore((s) => s.inventory);
   const totalFlowers = Object.values(inventory).reduce((sum, n) => sum + n, 0);
 
+  const petals = useProgressionStore((s) => s.petals);
+  const level = useProgressionStore((s) => s.level);
+  const activeOrder = useProgressionStore((s) => s.activeOrder);
+  const hasBoardNotice = useProgressionStore((s) => s.hasBoardNotification());
+
   const spawn2DParticles = (wx, wz, color, count = 12) => {
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2 + Math.random() * 0.3;
@@ -145,6 +152,11 @@ export function Greenhouse2DView() {
       if (target.type === 'bouquet') {
         triggerActionAnim('craft', 350);
         openModal('bouquet');
+        return;
+      }
+
+      if (target.type === 'order-board') {
+        openModal('orders');
         return;
       }
 
@@ -233,6 +245,10 @@ export function Greenhouse2DView() {
       }
       if (e.code === 'KeyI' && !e.repeat) {
         openModal('inventory');
+        return;
+      }
+      if (e.code === 'KeyJ' && !e.repeat) {
+        openModal('journal');
         return;
       }
       if (e.code === 'KeyQ' && !e.repeat) {
@@ -551,6 +567,7 @@ export function Greenhouse2DView() {
       const shelfImg = getLoadedAsset2D('shelfBotanical');
       const workbenchImg = getLoadedAsset2D('workbench');
       const stationImg = getLoadedAsset2D('wateringStation');
+      const orderBoardImg = getLoadedAsset2D('orderBoard');
 
       OUTDOOR_TREES.forEach(([tx, tz]) => {
         drawables.push({
@@ -707,6 +724,44 @@ export function Greenhouse2DView() {
         },
       });
 
+      // Artisanal Order Board "Cartas del valle" at (-2.95, -4.7)
+      drawables.push({
+        sortZ: -4.35,
+        draw: () => {
+          const bx = toScreenX(ORDER_BOARD_POSITION[0]);
+          const by = toScreenY(ORDER_BOARD_POSITION[2]);
+          const bw = 92;
+          const bh = 84;
+          if (orderBoardImg) {
+            ctx.drawImage(orderBoardImg, Math.round(bx - bw / 2), Math.round(by - bh * 0.72), bw, bh);
+          } else {
+            ctx.fillStyle = '#8a5a36';
+            ctx.fillRect(Math.round(bx - 36), Math.round(by - 50), 72, 46);
+          }
+
+          if (useProgressionStore.getState().hasBoardNotification()) {
+            const bob = gState.reduceAnimations ? 0 : Math.sin(tSec * 2.8) * 3;
+            const ex = Math.round(bx - 11);
+            const ey = Math.round(by - 78 + bob);
+            ctx.fillStyle = '#fbf4e4';
+            ctx.fillRect(ex, ey, 22, 15);
+            ctx.strokeStyle = '#633e23';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(ex, ey, 22, 15);
+            // Tiny envelope flap & rose wax seal
+            ctx.strokeStyle = '#cbb799';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(ex + 2, ey + 2);
+            ctx.lineTo(ex + 11, ey + 9);
+            ctx.lineTo(ex + 20, ey + 2);
+            ctx.stroke();
+            ctx.fillStyle = '#c95b6b';
+            ctx.fillRect(ex + 9, ey + 6, 4, 4);
+          }
+        },
+      });
+
       // Detailed 32x44 Multi-Frame Gardener Character
       drawables.push({
         sortZ: player.z,
@@ -858,7 +913,21 @@ export function Greenhouse2DView() {
             <div className="pv-location-pill">
               <span>🌿</span>
               <span>Petal Valley · 🎒 {totalFlowers}</span>
+              <span className="pv-hud-sep">·</span>
+              <span title="Pétalos acumulados">🌸 {petals}</span>
+              <span className="pv-hud-sep">·</span>
+              <span title="Nivel de florista">Nv.{level}</span>
             </div>
+            {activeOrder && (
+              <button
+                type="button"
+                className="pv-active-order-pill"
+                onClick={() => openModal('orders')}
+              >
+                <span>✉️</span>
+                <span>Encargo: {activeOrder.title}</span>
+              </button>
+            )}
             {wateringCanOwned && (
               <div className={`pv-tool-pill ${isWateringCanEquipped ? '' : 'is-stowed'}`}>
                 <span>🚿</span>
@@ -886,6 +955,20 @@ export function Greenhouse2DView() {
 
           <div className="pv-mobile-top-actions">
             <QuickSoundButton compact />
+            <button
+              type="button"
+              className="pv-mobile-pill-btn"
+              onClick={() => openModal('orders')}
+            >
+              ✉️ {hasBoardNotice ? 'Cartas •' : 'Cartas'}
+            </button>
+            <button
+              type="button"
+              className="pv-mobile-pill-btn"
+              onClick={() => openModal('journal')}
+            >
+              📖 Diario
+            </button>
             <button
               type="button"
               className="pv-mobile-pill-btn"

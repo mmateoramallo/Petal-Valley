@@ -1,7 +1,8 @@
-import { PLANTER_BEDS_CONFIG } from '../../constants/gameConfig.js';
+import { ORDER_BOARD_POSITION, PLANTER_BEDS_CONFIG } from '../../constants/gameConfig.js';
 import { GreenhouseLighting } from '../lighting/GreenhouseLighting.jsx';
 import { BouquetWorkbench } from '../objects/BouquetWorkbench.jsx';
 import { WoodenShelf } from '../objects/GardeningTools.jsx';
+import { OrderBoard } from '../objects/OrderBoard.jsx';
 import { PlanterBed } from '../objects/PlanterBed.jsx';
 import { WateringCan } from '../objects/WateringCan.jsx';
 import { GreenhouseStructure } from './GreenhouseStructure.jsx';
@@ -56,6 +57,7 @@ export function GreenhouseScene() {
 
       <WateringCan position={[4.98, 1.09, 2.25]} />
       <BouquetWorkbench position={[0, 0, -4.7]} />
+      <OrderBoard position={ORDER_BOARD_POSITION} />
     </>
   );
 }

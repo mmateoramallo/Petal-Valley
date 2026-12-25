@@ -411,10 +411,24 @@ class CozyAudioManager {
       case 'paper':
         this.playSfxTone(340, 0.09, 'triangle', 0.15);
         break;
+      case 'letterOpen':
+        this.playSfxTone(420, 0.08, 'triangle', 0.14);
+        setTimeout(() => this.playSfxTone(560, 0.11, 'sine', 0.14), 60);
+        break;
+      case 'orderAccept':
+        this.playSfxTone(523.25, 0.12, 'triangle', 0.18);
+        setTimeout(() => this.playSfxTone(659.25, 0.18, 'triangle', 0.18), 85);
+        break;
+      case 'orderDeliver':
       case 'bouquet':
       case 'giftOpen':
         [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
           setTimeout(() => this.playSfxTone(f, 0.35, 'sine', 0.2), idx * 90);
+        });
+        break;
+      case 'levelUp':
+        [587.33, 739.99, 880, 1174.66].forEach((f, idx) => {
+          setTimeout(() => this.playSfxTone(f, 0.32, 'triangle', 0.2), idx * 95);
         });
         break;
       case 'step':

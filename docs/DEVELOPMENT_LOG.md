@@ -43,3 +43,28 @@
 - **Densidad floral ampliada (+46% / ~50% por cantero)**: De 26 a **38 flores** (6–7 por cantero) distribuidas equilibradamente entre las 8 especies dentro de los 6 canteros existentes sin superposiciones y manteniendo los IDs previos para migrar partidas guardadas sin pérdida.
 - **Arte completo**: Texturas 3D (`pixelTextures.js`), sprites 2D `28×36` (`pixelSprites2D.js`), iconos de mochila/notificación (`PixelFlowerIcon.jsx`) e ilustraciones botánicas de tallo completo (`FloralIllustration.jsx`).
 - **Pruebas y compilación**: 12 archivos, 40 pruebas unitarias aprobadas (`npm test`) y `npm run build` exitoso (`2.02s`).
+
+
+## 2026-12-25 — Fase 6 (Petal Valley 2.0: Cartas del valle, narrativa y gestión floral)
+
+### Implementado
+- **Personajes y retratos (6A)**: Catálogo de 5 habitantes originales (`elena`, `oliver`, `violeta`, `arthur`, `clara`), 15 retratos pixel art SVG (`neutral`, `happy`, `emotional`) + `manifest.json` en `public/assets/characters/npcs/`, afinidad en 4 niveles y 20 capítulos narrativos completos con cartas de seguimiento.
+- **Tablón físico 2D/3D (6B)**: `OrderBoard.jsx` (3D) y `order_board_2d.svg` (2D) ubicados en `X = -2.95, Z = -4.70` junto al Taller Botánico, con colisionador propio sin obstruir pasillos ni canteros, e indicador flotante discreto cuando hay novedades.
+- **Pedidos y validación (6C)**: Pedidos narrativos prioritarios + encargos recurrentes escalados por nivel, aceptación/abandono sin pérdida de flores y validación en tiempo real de especies exactas, mínimos, rangos totales, variedad, etiquetas de color, envoltorios y cintas.
+- **Taller Botánico y entrega emotiva (6D)**: Doble contexto (*Regalo personal* y *Encargo de cliente*) en `BouquetModal.jsx` sin alterar el modo libre ni el códec de regalos v1/v2/v3, servicio atómico `orderService.js` anti-duplicados y modal cálido `OrderCompletionModal.jsx`.
+- **Progresión, Diario y persistencia (6E/6F)**: Pétalos, curva de experiencia y 6 rangos de florista, **Diario del valle** (`JournalModal.jsx`), HUD actualizado en 2D/3D/móvil, SFX adicionales sobre el mismo `AudioContext`, persistencia `petal-valley-progression-v2` con migración intacta de `petal-valley-save-v1`, 17 archivos / 57 pruebas aprobadas (`npm test`) y `npm run build` exitoso (`2.11s`).
+
+
+## 2026-12-25 — Fase 6.1 (Corrección de Pointer Lock, foco de pestaña y saldo en Menú de Pausa)
+
+### Causa raíz identificada
+- Al cambiar de pestaña/ventana (`Alt+Tab`, minimizar o abrir un enlace de regalo), `window.blur` solo limpiaba teclas pero no liberaba Pointer Lock ni pausaba la exploración 3D, mientras que `visibilitychange` detenía `frameloop` dejando `activeHitRef` desactualizado en `InteractionRaycaster.jsx`.
+- No existía manejo de `pointerlockerror` ni de la promesa rechazada de `requestPointerLock()` en Chrome tras `ESC`/cambio de pestaña, ni tecla `Escape` de respaldo cuando el cursor ya estaba desbloqueado.
+- Al desmontar `GreenhouseCanvas.jsx` (cambio 3D ↔ 2D), `canvasRef` no se limpiaba y `setRenderMode` no liberaba Pointer Lock.
+
+### Soluciones implementadas
+- **Gestión centralizada (`src/utils/pointerLockManager.js`)**: `document.pointerLockElement` como fuente de verdad, manejo seguro de `requestPointerLock()` (síncrono y promesa), `exitPointerLockSafe()`, política pura `shouldPauseOnFocusLoss` (nunca superpone Pausa sobre modales abiertos) y `resolvePointerLockTransition`.
+- **Ciclo de foco unificado en `App.jsx` y `useGameStore.js`**: `visibilitychange`, `blur`, `focus` y `pageshow` limpian teclas/joystick, liberan Pointer Lock y pausan exploración 3D sin auto-capturar el cursor al volver.
+- **Restauración de raycasting y recuperación (`InteractionRaycaster.jsx`, `FirstPersonController.jsx`, `GameHUD.jsx`)**: limpieza inmediata de objetivos al perder foco/pausar, recálculo instantáneo al reanudar, respaldo de `Escape` cuando está desbloqueado y aviso discreto en HUD para retomar la cámara con un clic.
+- **Menú de Pausa (`PauseMenu.jsx`)**: nueva tarjeta compacta debajo del título con saldo real de **Pétalos** (`useProgressionStore`), nivel, título de florista y barra de experiencia (con indicador especial en nivel máximo) más scroll interno responsive.
+- **Pruebas**: 18 archivos, 63 pruebas aprobadas (`npm test`) y `npm run build` exitoso.

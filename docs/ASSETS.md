@@ -38,3 +38,12 @@ Si un ilustrador o artista pixel art desea reemplazar los recursos actuales por 
 | `public/assets/objects/watering_can.png` | `64×64` px | PNG/SVG | `(0.5, 0.80)` | Regadera independiente. |
 | `public/assets/objects/workbench_2d.png` | `144×76` px | PNG/SVG | `(0.5, 0.82)` | Mesa de taller floral. |
 | `public/assets/bouquet/<species>.svg` | `200×310` px (`100:155`) | SVG/PNG transp. | Tallo en `(0.5, 0.96)` | Ilustración botánica de tallo completo para el Taller de Ramos. |
+
+
+---
+
+## 3. Recursos añadidos en Fase 6 (Petal Valley 2.0)
+
+- `public/assets/objects/order_board_2d.svg` — `48×44` lógico (`96×88` px), anclaje `(0.5, 0.85)`. Tablón artesanal de madera con cartas, sobres, sellos de lacre y enredadera botánica.
+- `public/assets/characters/npcs/<id>_<expression>.svg` — `32×32` lógico (`64×64` px), 15 retratos originales pixel art para `elena`, `oliver`, `violeta`, `arthur` y `clara` × `neutral`, `happy`, `emotional`.
+- `public/assets/characters/npcs/manifest.json` — Metadatos versionados de resolución, formato y rutas para reemplazar o ampliar expresiones sin modificar la lógica narrativa.

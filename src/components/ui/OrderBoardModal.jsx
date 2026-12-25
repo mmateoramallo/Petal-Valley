@@ -5,7 +5,10 @@ import {
   getCharacterStoryProgress,
   WELCOME_BOARD_LETTER,
 } from '../../features/narrative/narrativeEngine.js';
+import { getResidentLocationHint } from '../../features/npcs/npcBehavior.js';
+import { cancelPendingPhysicalDelivery } from '../../features/orders/orderService.js';
 import { useGameStore } from '../../stores/useGameStore.js';
+import { useGardenStore } from '../../stores/useGardenStore.js';
 import { useProgressionStore } from '../../stores/useProgressionStore.js';
 import { audioManager } from '../../utils/audioManager.js';
 import { CharacterDialogue } from './CharacterDialogue.jsx';
@@ -22,6 +25,7 @@ export function OrderBoardModal() {
 
   const availableOrders = useProgressionStore((s) => s.availableOrders);
   const activeOrder = useProgressionStore((s) => s.activeOrder);
+  const pendingDelivery = useProgressionStore((s) => s.pendingDelivery);
   const completedOrders = useProgressionStore((s) => s.completedOrders);
   const completedChapterIds = useProgressionStore((s) => s.completedChapterIds);
   const affinityByCharacter = useProgressionStore((s) => s.affinityByCharacter);
@@ -39,6 +43,7 @@ export function OrderBoardModal() {
   const [selectedMail, setSelectedMail] = useState(null);
   const [justAcceptedDialogue, setJustAcceptedDialogue] = useState(null);
   const [confirmAbandon, setConfirmAbandon] = useState(false);
+  const [confirmCancelDelivery, setConfirmCancelDelivery] = useState(false);
 
   useEffect(() => {
     if (activeModal === 'orders') {
@@ -95,14 +100,29 @@ export function OrderBoardModal() {
   const handleAbandon = () => {
     const res = abandonActiveOrder();
     if (res.ok) {
+      if (res.refundedFlowers) {
+        useGardenStore.getState().refundFlowersToInventory(res.refundedFlowers);
+      }
       audioManager.playSfx('paper');
       setConfirmAbandon(false);
+      setConfirmCancelDelivery(false);
       setJustAcceptedDialogue(null);
       setTab('available');
       showNotice(
         'Encargo devuelto al tablón',
-        'No perdiste flores ni progreso. Puedes retomarlo cuando quieras.'
+        res.refundedFlowers
+          ? 'Devolvimos tus flores reservadas a la mochila sin penalización.'
+          : 'No perdiste flores ni progreso. Puedes retomarlo cuando quieras.'
       );
+    }
+  };
+
+  const handleCancelPendingDelivery = () => {
+    const res = cancelPendingPhysicalDelivery();
+    if (res.ok) {
+      audioManager.playSfx('paper');
+      setConfirmCancelDelivery(false);
+      showNotice('Ramo desarmado', 'Las flores reservadas volvieron a tu mochila.');
     }
   };
 
@@ -385,7 +405,47 @@ export function OrderBoardModal() {
                           <span>✨ +{activeOrder.rewards.xp} XP</span>
                           <span>🌿 +{activeOrder.rewards.affinity} afinidad</span>
                         </div>
+                        <div className="pv-board-hint" style={{ marginTop: 8 }}>
+                          📍 {getResidentLocationHint(activeOrder.characterId)}
+                        </div>
                       </div>
+
+                      {pendingDelivery && pendingDelivery.orderId === activeOrder.id && (
+                        <div className="pv-board-info-banner" style={{ marginTop: 10 }}>
+                          <strong>💐 Ramo preparado para entrega presencial</strong>
+                          <div>
+                            Lleva el ramo a {getCharacterById(activeOrder.characterId)?.name} en el Jardín del Valle para entregarlo en persona.
+                          </div>
+                          {!confirmCancelDelivery ? (
+                            <button
+                              type="button"
+                              className="pv-btn pv-btn-secondary pv-btn-sm"
+                              style={{ marginTop: 8 }}
+                              onClick={() => setConfirmCancelDelivery(true)}
+                            >
+                              ↩️ Cancelar ramo y devolver flores
+                            </button>
+                          ) : (
+                            <div className="pv-inline-confirm" style={{ marginTop: 8 }}>
+                              <span>¿Devolver las flores reservadas a la mochila?</span>
+                              <button
+                                type="button"
+                                className="pv-btn pv-btn-danger pv-btn-sm"
+                                onClick={handleCancelPendingDelivery}
+                              >
+                                Sí, devolver
+                              </button>
+                              <button
+                                type="button"
+                                className="pv-btn pv-btn-secondary pv-btn-sm"
+                                onClick={() => setConfirmCancelDelivery(false)}
+                              >
+                                Mantener
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
 
                       <div className="pv-active-order-actions">
                         <button

@@ -129,6 +129,13 @@ export function MobileControls() {
         <button
           type="button"
           className="pv-mobile-pill-btn"
+          onClick={() => openModal('market')}
+        >
+          🏪 Mercado
+        </button>
+        <button
+          type="button"
+          className="pv-mobile-pill-btn"
           onClick={() => openModal('journal')}
         >
           📖 Diario

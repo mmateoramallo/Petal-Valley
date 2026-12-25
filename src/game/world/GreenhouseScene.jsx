@@ -1,9 +1,15 @@
-import { ORDER_BOARD_POSITION, PLANTER_BEDS_CONFIG } from '../../constants/gameConfig.js';
+import {
+  BOTANICAL_MARKET_POSITION,
+  ORDER_BOARD_POSITION,
+  PLANTER_BEDS_CONFIG,
+} from '../../constants/gameConfig.js';
 import { GreenhouseLighting } from '../lighting/GreenhouseLighting.jsx';
 import { BouquetWorkbench } from '../objects/BouquetWorkbench.jsx';
 import { WoodenShelf } from '../objects/GardeningTools.jsx';
+import { MarketSignCorner } from '../objects/MarketSignCorner.jsx';
 import { OrderBoard } from '../objects/OrderBoard.jsx';
 import { PlanterBed } from '../objects/PlanterBed.jsx';
+import { UnlockableFlowerPots } from '../objects/UnlockableFlowerPots.jsx';
 import { WateringCan } from '../objects/WateringCan.jsx';
 import { GreenhouseStructure } from './GreenhouseStructure.jsx';
 
@@ -58,6 +64,8 @@ export function GreenhouseScene() {
       <WateringCan position={[4.98, 1.09, 2.25]} />
       <BouquetWorkbench position={[0, 0, -4.7]} />
       <OrderBoard position={ORDER_BOARD_POSITION} />
+      <MarketSignCorner position={BOTANICAL_MARKET_POSITION} />
+      <UnlockableFlowerPots />
     </>
   );
 }

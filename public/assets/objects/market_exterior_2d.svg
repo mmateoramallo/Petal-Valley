@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 64" width="176" height="128" shape-rendering="crispEdges" role="img" aria-label="Exterior del Mercado Botánico">
+  <!-- Ground shadow -->
+  <rect x="4" y="56" width="80" height="6" fill="#233617" opacity="0.28"/>
+  <!-- Pitched Sage-Green Roof -->
+  <polygon points="6,24 44,4 82,24" fill="#557d4a"/>
+  <polygon points="10,24 44,7 78,24" fill="#659159"/>
+  <rect x="4" y="23" width="80" height="4" fill="#43633a"/>
+  <!-- Main Warm Timber Facade -->
+  <rect x="10" y="27" width="68" height="31" fill="#c99663"/>
+  <rect x="10" y="27" width="4" height="31" fill="#6b4428"/>
+  <rect x="74" y="27" width="4" height="31" fill="#6b4428"/>
+  <rect x="10" y="46" width="68" height="12" fill="#a87547"/>
+  <!-- Wooden Shop Sign -->
+  <rect x="26" y="16" width="36" height="9" fill="#6b4428"/>
+  <rect x="28" y="18" width="32" height="5" fill="#fbf3e4"/>
+  <rect x="32" y="20" width="24" height="2" fill="#557d4a"/>
+  <!-- Striped Sage & Cream Awning -->
+  <rect x="12" y="27" width="64" height="8" fill="#5d8752"/>
+  <rect x="18" y="27" width="8" height="8" fill="#f7eed9"/>
+  <rect x="34" y="27" width="8" height="8" fill="#f7eed9"/>
+  <rect x="50" y="27" width="8" height="8" fill="#f7eed9"/>
+  <rect x="66" y="27" width="8" height="8" fill="#f7eed9"/>
+  <rect x="12" y="35" width="64" height="2" fill="#43633a"/>
+  <!-- Warm Sunlit Shop Windows -->
+  <rect x="16" y="39" width="15" height="12" fill="#6b4428"/>
+  <rect x="18" y="41" width="11" height="8" fill="#fff2cc"/>
+  <rect x="57" y="39" width="15" height="12" fill="#6b4428"/>
+  <rect x="59" y="41" width="11" height="8" fill="#fff2cc"/>
+  <!-- Shop Wooden Entrance Door -->
+  <rect x="36" y="38" width="16" height="20" fill="#5c3a21"/>
+  <rect x="38" y="40" width="12" height="8" fill="#ffefc2"/>
+  <rect x="46" y="50" width="2" height="2" fill="#e5b14c"/>
+  <!-- Flanking Peony & Hydrangea Pots -->
+  <rect x="27" y="53" width="6" height="5" fill="#c46a47"/>
+  <rect x="28" y="50" width="4" height="3" fill="#f2a4b8"/>
+  <rect x="55" y="53" width="6" height="5" fill="#c46a47"/>
+  <rect x="56" y="50" width="4" height="3" fill="#7da8e3"/>
+</svg>

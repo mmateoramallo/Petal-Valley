@@ -5,6 +5,7 @@ import {
   computePlantStage,
   createInitialInventory,
   createInitialPlants,
+  createUnlockedPotPlants,
   resetPlantAfterHarvest,
   waterPlantState,
 } from '../features/gardening/gardeningLogic.js';
@@ -13,6 +14,7 @@ import {
   loadSavedState,
   saveGameState,
 } from '../features/inventory/storage.js';
+import { selectPlantsForWatering } from '../features/tools/wateringToolLogic.js';
 
 function loadInitialGarden() {
   const saved = loadSavedState();
@@ -34,19 +36,46 @@ export const useGardenStore = create((set, get) => ({
   plants: initial.plants,
   inventory: initial.inventory,
 
-  waterPlant: (plantId, isWateringCanEquipped, nowMs = Date.now()) => {
+  waterPlant: (plantId, isWateringCanEquipped, nowMs = Date.now(), toolId = 'basic_can') => {
     const { plants, inventory } = get();
-    const plant = plants[plantId];
-    const check = canWaterPlant(plant, isWateringCanEquipped);
-    if (!check.ok) {
-      return { ok: false, reason: check.reason };
+    const selection = selectPlantsForWatering(plantId, plants, toolId, isWateringCanEquipped);
+    if (!selection.ok) {
+      return { ok: false, reason: selection.reason, wateredIds: [] };
     }
 
-    const updatedPlant = waterPlantState(plant, nowMs);
-    const nextPlants = { ...plants, [plantId]: updatedPlant };
+    const nextPlants = { ...plants };
+    for (const tid of selection.targetIds) {
+      nextPlants[tid] = waterPlantState(nextPlants[tid], nowMs);
+    }
+
     set({ plants: nextPlants });
     saveGameState({ plants: nextPlants, inventory });
-    return { ok: true, plant: updatedPlant };
+    return {
+      ok: true,
+      plant: nextPlants[plantId],
+      wateredIds: selection.targetIds,
+      wateredCount: selection.targetIds.length,
+    };
+  },
+
+  ensureUnlockedSpeciesPlants: (unlockedSpecies = []) => {
+    const { plants, inventory } = get();
+    const needed = createUnlockedPotPlants(unlockedSpecies);
+    let changed = false;
+    const nextPlants = { ...plants };
+
+    for (const [id, potPlant] of Object.entries(needed)) {
+      if (!nextPlants[id]) {
+        nextPlants[id] = potPlant;
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      set({ plants: nextPlants });
+      saveGameState({ plants: nextPlants, inventory });
+    }
+    return changed;
   },
 
   harvestPlant: (plantId) => {
@@ -118,6 +147,25 @@ export const useGardenStore = create((set, get) => ({
       nextInventory[item.type] = Math.max(0, (nextInventory[item.type] || 0) - item.quantity);
     }
 
+    set({ inventory: nextInventory });
+    saveGameState({ plants, inventory: nextInventory });
+    return { ok: true, inventory: nextInventory };
+  },
+
+  refundFlowersToInventory: (flowersMapOrList) => {
+    const { inventory, plants } = get();
+    const nextInventory = { ...inventory };
+    if (Array.isArray(flowersMapOrList)) {
+      for (const item of flowersMapOrList) {
+        if (!item || !item.type || item.quantity <= 0) continue;
+        nextInventory[item.type] = Math.min(999, (nextInventory[item.type] || 0) + Math.floor(item.quantity));
+      }
+    } else if (flowersMapOrList && typeof flowersMapOrList === 'object') {
+      for (const [type, qty] of Object.entries(flowersMapOrList)) {
+        if (typeof qty !== 'number' || qty <= 0) continue;
+        nextInventory[type] = Math.min(999, (nextInventory[type] || 0) + Math.floor(qty));
+      }
+    }
     set({ inventory: nextInventory });
     saveGameState({ plants, inventory: nextInventory });
     return { ok: true, inventory: nextInventory };

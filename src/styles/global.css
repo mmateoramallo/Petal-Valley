@@ -3687,3 +3687,468 @@ body,
     font-size: 0.9rem;
   }
 }
+
+
+/* =====================================================================
+   PHASE 7: BOTANICAL MARKET, TOOL SELECTOR & LOCKED STATIONERY
+   ===================================================================== */
+
+.pv-market-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(880px, 100%);
+  max-height: min(90dvh, 780px);
+  background: var(--pv-cream);
+  border: 3px solid var(--pv-wood-dark);
+  border-radius: 14px;
+  box-shadow: 0 8px 0 rgba(59, 36, 20, 0.3), 0 18px 42px rgba(24, 14, 6, 0.38);
+  overflow: hidden;
+}
+
+.pv-market-header-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pv-market-wallet-pill {
+  padding: 5px 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--pv-wood-dark);
+  background: #fff8e6;
+  border: 2px solid #c9ab7c;
+  border-radius: 999px;
+}
+
+.pv-market-lvl-pill {
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #35592b;
+  background: #e3f0da;
+  border: 2px solid #96b884;
+  border-radius: 999px;
+}
+
+.pv-market-amelia-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  background: #f5f7ec;
+  border-bottom: 2px solid #cfd8be;
+  flex-shrink: 0;
+}
+
+.pv-market-amelia-speech {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pv-market-amelia-speech p {
+  font-size: 0.92rem;
+  line-height: 1.42;
+  color: var(--pv-text);
+  margin-top: 2px;
+}
+
+.pv-market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 12px;
+}
+
+.pv-market-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  background: #fffbf2;
+  border: 2px solid #d5ba8e;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 rgba(78, 49, 29, 0.12);
+}
+
+.pv-market-card.is-status-owned,
+.pv-market-card.is-status-equipped {
+  background: #f3f9ee;
+  border-color: #8cb37a;
+}
+
+.pv-market-card.is-status-locked_level {
+  opacity: 0.84;
+}
+
+.pv-market-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pv-market-art {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7eedb;
+  border: 2px solid #d7be95;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.pv-market-art-seed svg {
+  max-height: 62px;
+  width: auto;
+}
+
+.pv-market-swatch {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  border: 2px solid #7a5b3e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: #ffe599;
+}
+
+.pv-market-swatch.is-pattern-vintage_floral {
+  color: #c9798d;
+}
+
+.pv-market-card-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pv-market-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pv-market-card-head h3 {
+  font-size: 0.98rem;
+  color: var(--pv-wood-dark);
+  line-height: 1.2;
+}
+
+.pv-market-status-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+.pv-market-status-badge.is-available {
+  background: #e3f0da;
+  color: #2f5724;
+}
+
+.pv-market-status-badge.is-equipped,
+.pv-market-status-badge.is-owned {
+  background: #d8eccf;
+  color: #264d1c;
+}
+
+.pv-market-status-badge.is-locked {
+  background: #e6dfd5;
+  color: #5e5146;
+}
+
+.pv-market-status-badge.is-insufficient {
+  background: #fae4dc;
+  color: #8c3726;
+}
+
+.pv-market-card-desc {
+  margin-top: 4px;
+  font-size: 0.83rem;
+  line-height: 1.38;
+  color: var(--pv-text-muted);
+}
+
+.pv-market-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed #d7be98;
+}
+
+.pv-market-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.pv-market-price {
+  color: var(--pv-wood-dark);
+}
+
+.pv-market-lvl {
+  font-size: 0.78rem;
+  color: var(--pv-text-muted);
+}
+
+.pv-market-owned-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #35592b;
+}
+
+/* Confirmation dialog inside Market modal */
+.pv-confirm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(34, 22, 12, 0.54);
+}
+
+.pv-confirm-sheet {
+  width: min(410px, 100%);
+  padding: 20px 22px;
+  background: #fffbf2;
+  border: 3px solid var(--pv-wood-dark);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(24, 14, 6, 0.35);
+  text-align: center;
+}
+
+.pv-confirm-sheet h3 {
+  font-size: 1.18rem;
+  color: var(--pv-wood-dark);
+  margin: 6px 0 8px;
+}
+
+.pv-confirm-desc {
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--pv-text-muted);
+}
+
+.pv-confirm-summary {
+  margin: 14px 0 10px;
+  padding: 10px 14px;
+  background: #f6ecd7;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pv-confirm-summary > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.pv-confirm-perm {
+  font-size: 0.78rem;
+  color: #35592b;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.pv-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Tool selector inside InventoryModal */
+.pv-tool-selector-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.pv-tool-choice-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  color: var(--pv-wood-dark);
+  background: #f6ecd9;
+  border: 2px solid #c9ab7c;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.pv-tool-choice-chip.is-selected {
+  color: #fffdf7;
+  background: var(--pv-sage);
+  border-color: var(--pv-wood-dark);
+}
+
+.pv-tool-choice-chip span {
+  font-size: 0.76rem;
+  opacity: 0.88;
+}
+
+/* Locked stationery items inside Bouquet Studio */
+.pv-paper-choice.is-locked-item,
+.pv-ribbon-pill.is-locked-item {
+  opacity: 0.62;
+  border-style: dashed;
+}
+
+@media (max-width: 720px) {
+  .pv-market-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pv-market-amelia-bar {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+}
+
+
+/* =====================================================================
+   PHASE 8A/8B: ZONE TRANSITIONS, ZONE BANNER & AMELIA DIALOGUE MODAL
+   ===================================================================== */
+
+.pv-zone-fade-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #231910;
+  pointer-events: none;
+  animation: pvZoneFade 0.32s ease-in-out forwards;
+}
+
+@keyframes pvZoneFade {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.pv-zone-banner {
+  position: fixed;
+  top: max(62px, calc(env(safe-area-inset-top) + 52px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 22px;
+  background: rgba(251, 244, 228, 0.94);
+  border: 2.5px solid var(--pv-wood-dark);
+  border-radius: 12px;
+  box-shadow: 0 5px 16px rgba(40, 24, 10, 0.22);
+  pointer-events: none;
+  animation: pvZoneBannerPop 2.6s ease-out forwards;
+}
+
+.pv-zone-banner strong {
+  font-size: 1.08rem;
+  color: var(--pv-wood-dark);
+}
+
+.pv-zone-banner span {
+  font-size: 0.78rem;
+  color: var(--pv-text-muted);
+}
+
+@keyframes pvZoneBannerPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  14%,
+  80% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+}
+
+/* Physical NPC Dialogue Modal */
+.pv-npc-talk-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(560px, 100%);
+  padding: 20px 22px;
+  background: var(--pv-cream);
+  border: 3px solid var(--pv-wood-dark);
+  border-radius: 14px;
+  box-shadow: 0 8px 0 rgba(59, 36, 20, 0.3), 0 18px 42px rgba(24, 14, 6, 0.38);
+}
+
+.pv-npc-talk-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pv-npc-talk-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pv-npc-talk-meta h2 {
+  font-size: 1.35rem;
+  color: var(--pv-wood-dark);
+  margin: 2px 0;
+}
+
+.pv-npc-talk-bubble {
+  padding: 14px 16px;
+  font-size: 0.98rem;
+  line-height: 1.52;
+  color: var(--pv-text);
+  background: #fffbf2;
+  border: 2px solid #d5ba8e;
+  border-left: 4px solid #5d8752;
+  border-radius: 10px;
+}
+
+.pv-npc-talk-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .pv-npc-talk-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-zone-fade-overlay,
+  .pv-zone-banner {
+    animation: none !important;
+  }
+}

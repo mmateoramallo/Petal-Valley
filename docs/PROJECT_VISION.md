@@ -18,3 +18,8 @@ Petal Valley evoluciona hacia un simulador cozy de gestión floral y narrativa s
 - **Modo libre intacto**: cultivar las 8 especies y crear regalos personales mediante enlaces `#/gift/...` sigue siendo 100% libre y sin restricciones de nivel ni monedas.
 - **Habitantes y correspondencia**: cinco vecinos originales (Elena, Oliver, Violeta, Arthur y Clara) con 20 capítulos narrativos, cartas de seguimiento, afinidad y **Diario del valle**.
 - **Economía preparatoria**: moneda virtual gratuita **Pétalos** y niveles de florista listos para el futuro Mercado Botánico.
+
+
+## Expansión de Fase 7: Mercado Botánico y personalización
+- **Utilidad real para los Pétalos**: Amelia atiende el Mercado Botánico dentro del invernadero ofreciendo desbloqueos permanentes de especies (10 especies totales), regaderas mejoradas con riego múltiple y papelería exclusiva.
+- **Recepción universal de regalos**: Cualquier destinatario visualiza todas las flores (incluidas Peonía y Hortensia) y papelería exclusiva en `GiftView` sin necesitar desbloqueos ni haber jugado.

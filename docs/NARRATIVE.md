@@ -33,3 +33,8 @@ El contenido narrativo está completamente separado de los componentes React y d
 | **Violeta** | *La flor entre las sombras* (2 lirios araña, 2 lavandas) | *El lenguaje silencioso* (2 lirios araña, 3 crisantemos, 2 lirios blancos) | *El herbario incompleto* (6+ flores, 5+ especies) | *Los secretos del valle* (las 8 especies + anotación del diario botánico) |
 | **Arthur** | *El primer brote* (2 girasoles, 3 margaritas) | *Semillas de otros tiempos* (3 girasoles, 3 crisantemos) | *El festival de las flores* (10 flores, 4+ especies) | *Lo que dejamos crecer* (10–14 flores, 5+ especies + carta de reconocimiento) |
 | **Clara** | *Un lienzo vacío* (5–8 flores, tonos coral/amarillo/rosado) | *Colores del atardecer* (6–10 flores con crisantemos, tulipanes y girasoles) | *Algo completamente distinto* (7–12 flores, 4+ especies) | *La primera exposición* (12–15 flores, 5+ especies) |
+
+
+## Conversaciones y encargos presenciales (Fase 8)
+- Los 20 capítulos narrativos y sus cartas de seguimiento permanecen intactos y accesibles desde el tablón **Cartas del valle**.
+- Además, ahora puedes **conversar físicamente** con cada habitante en el Jardín del Valle (`NpcDialogueModal.jsx`), consultar y aceptar su encargo disponible (misma instancia del tablón, sin duplicados), revisar vuestra afinidad y capítulos completados, y **entregar el ramo preparado en persona** reutilizando el mismo cierre emotivo (`OrderCompletionModal.jsx`).

@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGameStore } from '../../stores/useGameStore.js';
+import { audioManager } from '../../utils/audioManager.js';
 import { Interactable } from '../interactions/Interactable.jsx';
 import { getPixelTexture } from '../materials/pixelTextures.js';
 
@@ -63,7 +64,7 @@ function DriftingClouds() {
 }
 
 export function GreenhouseStructure() {
-  const showNotice = useGameStore((s) => s.showNotice);
+  const transitionToZone = useGameStore((s) => s.transitionToZone);
 
   const woodFloor = useMemo(() => getPixelTexture('woodFloor', { repeatX: 6, repeatY: 8 }), []);
   const woodBeam = useMemo(() => getPixelTexture('woodBeam', { repeatX: 1, repeatY: 3 }), []);
@@ -199,18 +200,16 @@ export function GreenhouseStructure() {
           <meshStandardMaterial map={woodBeam} roughness={0.9} />
         </mesh>
 
-        {/* Interactive Entrance Door */}
+        {/* Interactive Entrance / Exit Door to Village Garden */}
         <Interactable
           id="entrance-door"
-          prompt="[E] Observar puerta de entrada"
-          subtitle="Salida hacia Petal Valley"
+          prompt="[E] Salir al jardín del valle"
+          subtitle="Jardín exterior y Mercado Botánico"
           position={[0, 1.3, 0]}
-          onInteract={() =>
-            showNotice(
-              'Puerta de Petal Valley',
-              'Afuera brilla el sol de la mañana sobre el valle. ¡Qué buen día para cuidar las flores!'
-            )
-          }
+          onInteract={() => {
+            audioManager.playSfx('doorTransition');
+            transitionToZone('village_garden', 'from_greenhouse');
+          }}
         >
           {/* Door frame */}
           <mesh position={[-1.02, 0, 0]} castShadow>

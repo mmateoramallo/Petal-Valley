@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { PLAYER_CONFIG } from '../../constants/gameConfig.js';
+import { getZoneConfig, resolveSafeZoneSpawn } from '../../features/world/zoneCatalog.js';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { resolvePlayerMovement } from '../../utils/collision.js';
 import { gameInput } from '../../utils/inputController.js';
@@ -25,6 +26,9 @@ export function FirstPersonController() {
   const activeModal = useGameStore((s) => s.activeModal);
   const isTouchMode = useGameStore((s) => s.isTouchMode);
   const isTabVisible = useGameStore((s) => s.isTabVisible);
+  const currentZone = useGameStore((s) => s.currentZone);
+  const currentSpawnKey = useGameStore((s) => s.currentSpawnKey);
+  const zoneTransitionId = useGameStore((s) => s.zoneTransitionId);
   const setPointerLocked = useGameStore((s) => s.setPointerLocked);
   const recordPointerLockError = useGameStore((s) => s.recordPointerLockError);
   const pauseGame = useGameStore((s) => s.pauseGame);
@@ -47,14 +51,13 @@ export function FirstPersonController() {
   const rightVec = useRef(new THREE.Vector3());
 
   useEffect(() => {
-    camera.position.set(
-      PLAYER_CONFIG.spawnPosition[0],
-      PLAYER_CONFIG.eyeHeight,
-      PLAYER_CONFIG.spawnPosition[2]
-    );
+    const { spawn } = resolveSafeZoneSpawn(currentZone, currentSpawnKey);
+    posRef.current = { x: spawn.position[0], z: spawn.position[2] };
+    eulerRef.current.set(0, spawn.rotationY || 0, 0, 'YXZ');
+    camera.position.set(spawn.position[0], PLAYER_CONFIG.eyeHeight, spawn.position[2]);
     camera.rotation.order = 'YXZ';
     camera.quaternion.setFromEuler(eulerRef.current);
-  }, [camera]);
+  }, [camera, currentZone, currentSpawnKey, zoneTransitionId]);
 
   // Pointer Lock lifecycle (desktop only)
   useEffect(() => {
@@ -237,7 +240,15 @@ export function FirstPersonController() {
     const deltaZ =
       (forwardVec.current.z * moveZ + rightVec.current.z * moveX) * speed * dt;
 
-    const next = resolvePlayerMovement(posRef.current, deltaX, deltaZ);
+    const zone = getZoneConfig(useGameStore.getState().currentZone);
+    const next = resolvePlayerMovement(
+      posRef.current,
+      deltaX,
+      deltaZ,
+      PLAYER_CONFIG.radius,
+      zone.colliders,
+      zone.bounds
+    );
     posRef.current = next;
 
     const st = useGameStore.getState();

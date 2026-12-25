@@ -1,10 +1,9 @@
-import { FLOWER_SPECIES } from '../../constants/gameConfig.js';
+import { BASE_FLOWER_SPECIES_IDS, FLOWER_SPECIES } from '../../constants/gameConfig.js';
 import { CHARACTER_CATALOG, CHARACTER_IDS } from '../characters/characterCatalog.js';
 import { getRecurringGreeting } from '../characters/dialogueEngine.js';
+import { getUnlockedSpeciesList } from '../market/unlockLogic.js';
 import { getAvailableNarrativeChapters } from '../narrative/narrativeEngine.js';
 import { ECONOMY_TIERS, MAX_AVAILABLE_ORDERS } from '../progression/progressionConfig.js';
-
-const SPECIES_KEYS = Object.keys(FLOWER_SPECIES);
 
 function seededHash(str) {
   let h = 2166136261;
@@ -37,14 +36,30 @@ export function buildOrderFromChapter(chapter) {
 }
 
 /**
- * Genera un encargo recurrente coherente con el personaje y el nivel del jugador.
+ * Genera un encargo recurrente coherente con el personaje, nivel y especies desbloqueadas.
+ * Nunca solicita una especie bloqueada.
  */
-export function generateRecurringOrder(characterId, playerLevel = 1, seed = 1) {
+export function generateRecurringOrder(
+  characterId,
+  playerLevel = 1,
+  seed = 1,
+  unlockedSpecies = []
+) {
   const character = CHARACTER_CATALOG[characterId] || CHARACTER_CATALOG.elena;
   const h = seededHash(`${characterId}-${playerLevel}-${seed}`);
-  const favs = character.favoriteFlowers || ['rose', 'daisy'];
-  const primary = favs[h % favs.length];
-  const secondary = favs[(h + 1) % favs.length] || SPECIES_KEYS[(h + 3) % SPECIES_KEYS.length];
+  const allowedSpecies = getUnlockedSpeciesList(unlockedSpecies);
+  const allowedSet = new Set(allowedSpecies);
+
+  const favs = (character.favoriteFlowers || ['rose', 'daisy']).filter((sp) => allowedSet.has(sp));
+  const extraUnlocked = (unlockedSpecies || []).filter((sp) => allowedSet.has(sp));
+
+  // If the player unlocked Peony or Hydrangea, weave them gently into recurring orders (~35% chance)
+  const useExtra = extraUnlocked.length > 0 && h % 3 === 0;
+  const primary = useExtra
+    ? extraUnlocked[h % extraUnlocked.length]
+    : favs[h % favs.length] || BASE_FLOWER_SPECIES_IDS[0];
+  const secondary =
+    favs[(h + 1) % favs.length] || allowedSpecies[(h + 3) % allowedSpecies.length];
 
   const tierKey = playerLevel >= 5 ? 'advanced' : playerLevel >= 3 ? 'intermediate' : 'simple';
   const tier = ECONOMY_TIERS[tierKey];
@@ -143,6 +158,7 @@ export function replenishAvailableOrders({
   completedChapterIds = [],
   playerLevel = 1,
   seedCounter = 1,
+  unlockedSpecies = [],
 }) {
   const completedSet = new Set(completedChapterIds);
   const activeId = activeOrder?.id || null;
@@ -208,7 +224,12 @@ export function replenishAvailableOrders({
     attempts += 1;
     if (usedChars.has(candidateChar)) continue;
 
-    const recurring = generateRecurringOrder(candidateChar, playerLevel, nextSeed);
+    const recurring = generateRecurringOrder(
+      candidateChar,
+      playerLevel,
+      nextSeed,
+      unlockedSpecies
+    );
     nextSeed += 1;
     kept.push(recurring);
     usedChars.add(candidateChar);

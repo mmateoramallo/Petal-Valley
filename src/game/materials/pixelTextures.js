@@ -315,6 +315,98 @@ function drawFlowerSprite(species) {
     px(11, 5, 2, 2, '#f2c14e');
     px(9, 7, 1, 1, '#f2c14e');
     px(14, 7, 1, 1, '#f2c14e');
+  } else if (species === 'peony') {
+    // Lush layered pastel-pink peony with rounded ruffled petals
+    px(5, 5, 14, 10, '#cf6f8a');
+    px(6, 3, 12, 11, '#e88ba5');
+    px(4, 7, 16, 6, '#f2a4b8');
+    px(7, 4, 10, 8, '#f7bccb');
+    px(8, 6, 8, 5, '#ffd9e4');
+    px(10, 7, 4, 3, '#fff0c4');
+  } else if (species === 'hydrangea') {
+    // Broad leaves & dense rounded cluster of soft-blue & violet florets
+    px(6, 17, 5, 3, '#4c803b');
+    px(13, 17, 5, 3, '#4c803b');
+    px(5, 4, 14, 11, '#5d84c4');
+    px(4, 6, 16, 7, '#759ed9');
+    px(7, 3, 10, 11, '#8ab4eb');
+    // Individual floret highlights in sky blue & soft violet
+    px(6, 6, 3, 3, '#a9cdf7');
+    px(11, 4, 3, 3, '#b5a8eb');
+    px(15, 7, 3, 3, '#a9cdf7');
+    px(9, 9, 3, 3, '#c6baf2');
+    px(13, 10, 3, 3, '#97bef2');
+    px(7, 11, 2, 2, '#d9e8ff');
+    px(12, 7, 2, 2, '#eef5ff');
+  } else if (species === 'cosmos') {
+    // 8-petal airy pink cosmos with golden button center
+    px(9, 2, 6, 4, '#f08ca8');
+    px(9, 12, 6, 4, '#f08ca8');
+    px(5, 6, 4, 6, '#f5a6bc');
+    px(15, 6, 4, 6, '#f5a6bc');
+    px(6, 4, 4, 4, '#e37494');
+    px(14, 4, 4, 4, '#e37494');
+    px(6, 10, 4, 4, '#e37494');
+    px(14, 10, 4, 4, '#e37494');
+    px(10, 7, 4, 4, '#ffe066');
+  } else if (species === 'gypsophila') {
+    // Airy branching spray of tiny white filler florets
+    px(8, 12, 8, 2, stemLight);
+    px(6, 7, 2, 6, stemLight);
+    px(16, 8, 2, 5, stemLight);
+    const specks = [
+      [5, 5], [9, 3], [13, 4], [17, 6], [7, 9], [11, 7], [15, 10], [10, 11], [14, 2],
+    ];
+    specks.forEach(([sx, sy]) => {
+      px(sx, sy, 2, 2, '#ffffff');
+      px(sx, sy, 1, 1, '#f2ecd8');
+    });
+  } else if (species === 'iris') {
+    // Tall architectural violet iris with golden beard
+    px(9, 2, 6, 7, '#7d5ac7');
+    px(10, 3, 4, 5, '#9d7ce3');
+    px(5, 8, 6, 6, '#5c3ba3');
+    px(13, 8, 6, 6, '#5c3ba3');
+    px(7, 9, 3, 3, '#f2c64b');
+    px(14, 9, 3, 3, '#f2c64b');
+  } else if (species === 'dahlia') {
+    // Geometric layered coral-peach dahlia bloom
+    px(5, 4, 14, 10, '#c74832');
+    px(6, 3, 12, 12, '#eb6c54');
+    px(7, 5, 10, 8, '#f5927d');
+    px(9, 6, 6, 6, '#ffbfa8');
+    px(11, 8, 2, 2, '#ffe49e');
+  } else if (species === 'orchid') {
+    // Graceful orchid wings & spotted lip
+    px(5, 5, 14, 6, '#b06bd4');
+    px(9, 2, 6, 5, '#c98be8');
+    px(8, 9, 8, 6, '#8d4ab3');
+    px(10, 8, 4, 4, '#f7d4e8');
+    px(11, 9, 2, 2, '#ffe082');
+  } else if (species === 'forget_me_not') {
+    // Cluster of tiny sky-blue blossoms with golden eyes
+    const clusters = [[6, 5], [13, 4], [9, 9], [15, 9], [7, 11]];
+    clusters.forEach(([fx, fy]) => {
+      px(fx, fy, 4, 4, '#6ea8e8');
+      px(fx + 1, fy + 1, 2, 2, '#ffe27a');
+    });
+  } else if (species === 'midnight_rose') {
+    // Deep velvety plum-crimson rose
+    px(7, 5, 10, 9, '#2b132b');
+    px(8, 4, 8, 9, '#4a2348');
+    px(9, 5, 6, 6, '#6e2b52');
+    px(10, 6, 4, 3, '#a63a5b');
+    px(11, 7, 2, 2, '#2b132b');
+  } else if (species === 'cherry_blossom') {
+    // Woody branch twig with soft pink sakura clusters
+    px(11, 10, 2, 22, '#6b442b');
+    px(7, 8, 5, 2, '#6b442b');
+    px(12, 6, 5, 2, '#6b442b');
+    px(4, 4, 6, 5, '#f7bfd0');
+    px(13, 3, 6, 5, '#f7bfd0');
+    px(9, 7, 6, 5, '#ffd9e6');
+    px(6, 5, 2, 2, '#fff5f8');
+    px(15, 4, 2, 2, '#fff5f8');
   }
 
   return canvas;
@@ -417,6 +509,14 @@ export function getPixelTexture(key, options = {}) {
       break;
     case 'flower_white_lily':
       canvas = drawFlowerSprite('white_lily');
+      transparent = true;
+      break;
+    case 'flower_peony':
+      canvas = drawFlowerSprite('peony');
+      transparent = true;
+      break;
+    case 'flower_hydrangea':
+      canvas = drawFlowerSprite('hydrangea');
       transparent = true;
       break;
     default:

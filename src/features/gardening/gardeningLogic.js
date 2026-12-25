@@ -1,8 +1,10 @@
 import {
+  COLLECTION_POTS_CONFIG,
   FLOWER_SPECIES,
   GROWTH_CYCLE_MS,
   GROWTH_STAGES,
   PLANTER_BEDS_CONFIG,
+  UNLOCKABLE_POTS_CONFIG,
 } from '../../constants/gameConfig.js';
 
 /**
@@ -27,6 +29,42 @@ export function createInitialPlants() {
     });
   });
   return plants;
+}
+
+export function createUnlockedPotPlants(unlockedSpecies = []) {
+  const unlockedSet = new Set(unlockedSpecies || []);
+  const pots = {};
+  UNLOCKABLE_POTS_CONFIG.forEach((pot, idx) => {
+    if (!unlockedSet.has(pot.species)) return;
+    const startMature = idx % 2 === 0;
+    pots[pot.id] = {
+      id: pot.id,
+      bedId: `pots-${pot.species}`,
+      species: pot.species,
+      stage: startMature ? 'mature' : 'sprout',
+      moisture: startMature ? 100 : 15,
+      isWatered: startMature,
+      wateredAt: null,
+      isHarvestable: startMature,
+      isUnlockedPot: true,
+    };
+  });
+  COLLECTION_POTS_CONFIG.forEach((pot, idx) => {
+    if (!unlockedSet.has(pot.species)) return;
+    const startMature = idx % 2 === 0;
+    pots[pot.id] = {
+      id: pot.id,
+      bedId: `collection-${pot.species}`,
+      species: pot.species,
+      stage: startMature ? 'mature' : 'sprout',
+      moisture: startMature ? 100 : 15,
+      isWatered: startMature,
+      wateredAt: null,
+      isHarvestable: startMature,
+      isUnlockedPot: true,
+    };
+  });
+  return pots;
 }
 
 export function createInitialInventory() {

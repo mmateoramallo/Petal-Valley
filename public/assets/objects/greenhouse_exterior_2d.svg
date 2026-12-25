@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" width="192" height="128" shape-rendering="crispEdges" role="img" aria-label="Exterior del Invernadero de Petal Valley">
+  <!-- Ground shadow -->
+  <rect x="4" y="57" width="88" height="6" fill="#233617" opacity="0.28"/>
+  <!-- Pitched glass roof with timber rafters -->
+  <polygon points="8,24 48,4 88,24" fill="#a8ddf2"/>
+  <polygon points="12,24 48,7 84,24" fill="#c9edf9"/>
+  <polygon points="22,22 48,10 74,22" fill="#e6f7fd" opacity="0.7"/>
+  <rect x="46" y="4" width="4" height="20" fill="#6b4428"/>
+  <rect x="26" y="14" width="3" height="10" fill="#6b4428"/>
+  <rect x="67" y="14" width="3" height="10" fill="#6b4428"/>
+  <rect x="6" y="23" width="84" height="4" fill="#5c3a21"/>
+  <!-- Interior lush foliage silhouette behind tinted glass -->
+  <rect x="10" y="27" width="76" height="18" fill="#659460"/>
+  <rect x="14" y="31" width="18" height="12" fill="#4f7d4a"/>
+  <rect x="64" y="31" width="18" height="12" fill="#4f7d4a"/>
+  <!-- Tinted glass reflection & mullions -->
+  <rect x="10" y="27" width="76" height="18" fill="#bce6f7" opacity="0.52"/>
+  <rect x="14" y="29" width="6" height="12" fill="#ffffff" opacity="0.35"/>
+  <rect x="66" y="29" width="6" height="12" fill="#ffffff" opacity="0.35"/>
+  <rect x="10" y="35" width="76" height="2" fill="#6b4428"/>
+  <!-- Timber vertical pillars -->
+  <rect x="10" y="27" width="4" height="31" fill="#6b4428"/>
+  <rect x="24" y="27" width="2" height="18" fill="#6b4428"/>
+  <rect x="34" y="27" width="4" height="31" fill="#6b4428"/>
+  <rect x="58" y="27" width="4" height="31" fill="#6b4428"/>
+  <rect x="70" y="27" width="2" height="18" fill="#6b4428"/>
+  <rect x="82" y="27" width="4" height="31" fill="#6b4428"/>
+  <!-- Stone plinth & wooden wainscoting -->
+  <rect x="8" y="54" width="80" height="4" fill="#a8a094"/>
+  <rect x="10" y="45" width="26" height="9" fill="#b88454"/>
+  <rect x="60" y="45" width="26" height="9" fill="#b88454"/>
+  <rect x="10" y="44" width="26" height="2" fill="#825534"/>
+  <rect x="60" y="44" width="26" height="2" fill="#825534"/>
+  <!-- Petal Valley Signboard above door -->
+  <rect x="33" y="21" width="30" height="7" fill="#5c3a21"/>
+  <rect x="35" y="22" width="26" height="5" fill="#fbf4e4"/>
+  <rect x="38" y="24" width="20" height="2" fill="#5d8752"/>
+  <!-- Warm Brass Lanterns flanking door -->
+  <rect x="34" y="33" width="3" height="4" fill="#ffe5a3"/>
+  <rect x="59" y="33" width="3" height="4" fill="#ffe5a3"/>
+  <!-- Double Glass Entrance Door -->
+  <rect x="38" y="30" width="20" height="28" fill="#6b4428"/>
+  <rect x="40" y="32" width="7" height="13" fill="#d9f2fc"/>
+  <rect x="49" y="32" width="7" height="13" fill="#d9f2fc"/>
+  <rect x="40" y="47" width="7" height="9" fill="#8c5c38"/>
+  <rect x="49" y="47" width="7" height="9" fill="#8c5c38"/>
+  <rect x="47" y="44" width="2" height="2" fill="#e5b14c"/>
+  <!-- Window Flower Boxes -->
+  <rect x="15" y="43" width="16" height="4" fill="#633e23"/>
+  <rect x="16" y="40" width="14" height="3" fill="#5d8752"/>
+  <rect x="18" y="39" width="3" height="2" fill="#e85d6b"/>
+  <rect x="24" y="39" width="3" height="2" fill="#ffe082"/>
+  <rect x="65" y="43" width="16" height="4" fill="#633e23"/>
+  <rect x="66" y="40" width="14" height="3" fill="#5d8752"/>
+  <rect x="68" y="39" width="3" height="2" fill="#f2a638"/>
+  <rect x="74" y="39" width="3" height="2" fill="#fff8ee"/>
+  <!-- Lush Hanging Ivy -->
+  <rect x="8" y="25" width="7" height="6" fill="#4f7d42"/>
+  <rect x="81" y="25" width="7" height="6" fill="#4f7d42"/>
+</svg>

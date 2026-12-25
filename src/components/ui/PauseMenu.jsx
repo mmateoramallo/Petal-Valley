@@ -2,8 +2,10 @@ import {
   getLevelProgress,
   MAX_TRACKED_LEVEL,
 } from '../../features/progression/levelSystem.js';
+import { getZoneConfig } from '../../features/world/zoneCatalog.js';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { useProgressionStore } from '../../stores/useProgressionStore.js';
+import { audioManager } from '../../utils/audioManager.js';
 
 export function PauseMenu({ onResume }) {
   const gamePhase = useGameStore((s) => s.gamePhase);
@@ -16,6 +18,8 @@ export function PauseMenu({ onResume }) {
   const setRenderMode = useGameStore((s) => s.setRenderMode);
   const capabilities = useGameStore((s) => s.capabilities);
   const pointerLockError = useGameStore((s) => s.pointerLockError);
+  const currentZone = useGameStore((s) => s.currentZone);
+  const transitionToZone = useGameStore((s) => s.transitionToZone);
 
   const petals = useProgressionStore((s) => s.petals);
   const xp = useProgressionStore((s) => s.xp);
@@ -29,7 +33,7 @@ export function PauseMenu({ onResume }) {
   return (
     <div className="pv-overlay" role="dialog" aria-modal="true" aria-label="Juego en pausa">
       <div className="pv-panel pv-start-card pv-pause-card">
-        <span className="pv-badge">Pausa</span>
+        <span className="pv-badge">Pausa · {getZoneConfig(currentZone).name}</span>
         <h2 className="pv-title" style={{ fontSize: '2rem' }}>
           Petal Valley
         </h2>
@@ -106,6 +110,32 @@ export function PauseMenu({ onResume }) {
             onClick={() => openModal('orders')}
           >
             ✉️ Cartas del valle
+          </button>
+          {currentZone !== 'greenhouse' && (
+            <button
+              type="button"
+              className="pv-btn pv-btn-secondary"
+              onClick={() => {
+                audioManager.playSfx('doorTransition');
+                transitionToZone('greenhouse', 'from_garden');
+              }}
+            >
+              🌿 Viajar al Invernadero
+            </button>
+          )}
+          <button
+            type="button"
+            className="pv-btn pv-btn-secondary"
+            onClick={() => {
+              if (currentZone === 'botanical_market') {
+                openModal('market');
+              } else {
+                audioManager.playSfx('shopBell');
+                transitionToZone('botanical_market', 'from_garden');
+              }
+            }}
+          >
+            🏪 {currentZone === 'botanical_market' ? 'Ver catálogo del Mercado' : 'Viajar al Mercado Botánico'}
           </button>
           <button
             type="button"

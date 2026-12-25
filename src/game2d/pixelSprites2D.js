@@ -241,29 +241,123 @@ export function getFlowerSprite2D(species, stage) {
     px(13, 6, 2, 2, '#f2c14e');
     px(10, 8, 2, 2, '#f2c14e');
     px(16, 8, 2, 2, '#f2c14e');
+  } else if (species === 'peony') {
+    // Lush layered pastel-pink peony
+    px(9, 16, 10, 2, '#3c6e2f');
+    px(5, 6, 18, 11, '#c96883');
+    px(4, 8, 20, 7, '#e3849e');
+    px(6, 4, 16, 12, '#f2a4b8');
+    px(8, 6, 12, 8, '#fabfce');
+    px(9, 7, 10, 5, '#ffdbe6');
+    px(12, 8, 4, 3, '#fff0c2');
+  } else if (species === 'hydrangea') {
+    // Rounded cluster of blue & periwinkle hydrangea florets
+    px(6, 16, 16, 3, '#417332');
+    px(5, 5, 18, 12, '#5a82c2');
+    px(4, 7, 20, 8, '#749cd6');
+    px(7, 3, 14, 13, '#89b3eb');
+    px(6, 6, 4, 4, '#aad0fa');
+    px(12, 4, 4, 4, '#b5a8eb');
+    px(17, 7, 4, 4, '#aad0fa');
+    px(9, 10, 4, 4, '#c7bbf5');
+    px(14, 11, 4, 4, '#99c2f5');
+    px(12, 8, 3, 3, '#ebf3ff');
+  } else if (species === 'cosmos') {
+    px(10, 2, 8, 5, '#f08ca8');
+    px(10, 14, 8, 5, '#f08ca8');
+    px(4, 7, 6, 6, '#f5a6bc');
+    px(18, 7, 6, 6, '#f5a6bc');
+    px(6, 4, 5, 4, '#e37494');
+    px(17, 4, 5, 4, '#e37494');
+    px(6, 12, 5, 4, '#e37494');
+    px(17, 12, 5, 4, '#e37494');
+    px(11, 8, 6, 5, '#ffe066');
+  } else if (species === 'gypsophila') {
+    px(12, 5, 2, 13, '#4f853c');
+    px(7, 9, 5, 2, '#5c9447');
+    px(14, 8, 5, 2, '#5c9447');
+    [[6, 6], [11, 2], [16, 4], [20, 7], [8, 12], [13, 8], [18, 11], [11, 13]].forEach(([x, y]) => {
+      px(x, y, 3, 3, '#ffffff');
+      px(x + 1, y + 1, 1, 1, '#e8e0c8');
+    });
+  } else if (species === 'iris') {
+    px(10, 2, 8, 8, '#7d5ac7');
+    px(11, 3, 6, 6, '#9d7ce3');
+    px(5, 9, 8, 7, '#5c3ba3');
+    px(15, 9, 8, 7, '#5c3ba3');
+    px(7, 10, 4, 3, '#f2c64b');
+    px(17, 10, 4, 3, '#f2c64b');
+  } else if (species === 'dahlia') {
+    px(5, 5, 18, 11, '#c74832');
+    px(6, 3, 16, 14, '#eb6c54');
+    px(8, 5, 12, 10, '#f5927d');
+    px(10, 7, 8, 6, '#ffbfa8');
+    px(12, 9, 4, 3, '#ffe49e');
+  } else if (species === 'orchid') {
+    px(5, 5, 18, 7, '#b06bd4');
+    px(10, 2, 8, 6, '#c98be8');
+    px(9, 10, 10, 7, '#8d4ab3');
+    px(11, 9, 6, 5, '#f7d4e8');
+    px(13, 10, 2, 2, '#ffe082');
+  } else if (species === 'forget_me_not') {
+    [[6, 5], [15, 4], [10, 10], [18, 10], [7, 13]].forEach(([x, y]) => {
+      px(x, y, 5, 5, '#6ea8e8');
+      px(x + 1, y + 1, 3, 3, '#ffe27a');
+    });
+  } else if (species === 'midnight_rose') {
+    px(7, 5, 14, 11, '#2b132b');
+    px(8, 3, 12, 11, '#4a2348');
+    px(10, 5, 8, 7, '#6e2b52');
+    px(11, 6, 5, 4, '#a63a5b');
+    px(12, 8, 3, 2, '#2b132b');
+  } else if (species === 'cherry_blossom') {
+    // Ornamental mini cherry tree / blossom branch
+    px(12, 12, 4, 10, '#6b442b');
+    px(6, 9, 7, 3, '#6b442b');
+    px(15, 8, 7, 3, '#6b442b');
+    px(3, 4, 10, 7, '#f7bfd0');
+    px(15, 3, 10, 7, '#f7bfd0');
+    px(9, 6, 10, 7, '#ffd9e6');
+    px(6, 6, 3, 2, '#fff5f8');
+    px(18, 5, 3, 2, '#fff5f8');
   }
 
   spriteCache.set(key, c);
   return c;
 }
 
-export function getWateringCanSprite2D() {
-  const ext = getLoadedAsset2D('wateringCan');
-  if (ext) return ext;
-  if (spriteCache.has('obj:watering-can')) return spriteCache.get('obj:watering-can');
+export function getWateringCanSprite2D(toolId = 'basic_can') {
+  if (toolId === 'basic_can') {
+    const ext = getLoadedAsset2D('wateringCan');
+    if (ext) return ext;
+  }
+  const cacheKey = `obj:watering-can:${toolId}`;
+  if (spriteCache.has(cacheKey)) return spriteCache.get(cacheKey);
 
   const { c, ctx } = makeCanvas(24, 24);
   const px = (x, y, w, h, color) => {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w, h);
   };
-  px(3, 10, 3, 8, '#496e4d');
-  px(6, 9, 10, 11, '#5e8c63');
-  px(7, 9, 3, 11, '#77a87c');
-  px(6, 8, 10, 2, '#d18252');
-  px(16, 12, 4, 3, '#5e8c63');
-  px(19, 9, 3, 4, '#e39b6b');
-  spriteCache.set('obj:watering-can', c);
+
+  const palettes = {
+    basic_can: { handle: '#496e4d', body: '#5e8c63', hi: '#77a87c', trim: '#d18252', rose: '#e39b6b' },
+    copper_can: { handle: '#8c4c24', body: '#c97b49', hi: '#e39b6b', trim: '#e8b44c', rose: '#f7d87c' },
+    botanical_can: { handle: '#264f3b', body: '#3f7a5c', hi: '#5ea17e', trim: '#e5b84b', rose: '#fff0b3' },
+  };
+  const pal = palettes[toolId] || palettes.basic_can;
+
+  px(3, 10, 3, 8, pal.handle);
+  px(6, 9, 10, 11, pal.body);
+  px(7, 9, 3, 11, pal.hi);
+  px(6, 8, 10, 2, pal.trim);
+  px(16, 12, 4, 3, pal.body);
+  px(19, 9, 3, 4, pal.rose);
+  if (toolId === 'botanical_can') {
+    px(10, 13, 2, 2, '#f2a4b8');
+    px(12, 12, 2, 2, '#ffe082');
+  }
+  spriteCache.set(cacheKey, c);
   return c;
 }
 

@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { FLOWER_SPECIES } from '../../constants/gameConfig.js';
+import { isSpeciesUnlocked } from '../../features/market/unlockLogic.js';
+import { getWateringTool, WATERING_TOOL_IDS } from '../../features/tools/toolCatalog.js';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { useGardenStore } from '../../stores/useGardenStore.js';
 import { useProgressionStore } from '../../stores/useProgressionStore.js';
+import { audioManager } from '../../utils/audioManager.js';
 import { PixelFlowerIcon } from './PixelFlowerIcon.jsx';
 
 export function InventoryModal() {
@@ -16,6 +19,10 @@ export function InventoryModal() {
   const inventory = useGardenStore((s) => s.inventory);
   const resetProgress = useGardenStore((s) => s.resetProgress);
   const resetProgression = useProgressionStore((s) => s.resetProgression);
+  const unlockedSpecies = useProgressionStore((s) => s.unlockedSpecies);
+  const unlockedTools = useProgressionStore((s) => s.unlockedTools);
+  const equippedToolId = useProgressionStore((s) => s.equippedToolId);
+  const equipWateringTool = useProgressionStore((s) => s.equipWateringTool);
   const showNotice = useGameStore((s) => s.showNotice);
 
   const [confirmReset, setConfirmReset] = useState(false);
@@ -45,18 +52,22 @@ export function InventoryModal() {
         </div>
 
         <div className="pv-inventory-grid">
-          {Object.values(FLOWER_SPECIES).map((sp) => (
-            <div key={sp.id} className="pv-inventory-slot">
-              <PixelFlowerIcon species={sp.id} size={46} />
-              <div className="pv-inventory-name">{sp.shortName}</div>
-              <div className="pv-inventory-count">×{inventory[sp.id] || 0}</div>
-            </div>
-          ))}
+          {Object.values(FLOWER_SPECIES)
+            .filter(
+              (sp) => isSpeciesUnlocked(sp.id, unlockedSpecies) || (inventory[sp.id] || 0) > 0
+            )
+            .map((sp) => (
+              <div key={sp.id} className="pv-inventory-slot">
+                <PixelFlowerIcon species={sp.id} size={46} />
+                <div className="pv-inventory-name">{sp.shortName}</div>
+                <div className="pv-inventory-count">×{inventory[sp.id] || 0}</div>
+              </div>
+            ))}
         </div>
 
         <div className="pv-inventory-tools">
           <div className="pv-tool-row">
-            <span>🚿 Regadera de cobre:</span>
+            <span>🚿 {getWateringTool(equippedToolId).name}:</span>
             {wateringCanOwned ? (
               <button
                 type="button"
@@ -69,6 +80,29 @@ export function InventoryModal() {
               <span className="pv-muted-text">En el estante derecho del invernadero</span>
             )}
           </div>
+
+          {unlockedTools.length > 1 && (
+            <div className="pv-tool-selector-row" role="group" aria-label="Elegir regadera">
+              {WATERING_TOOL_IDS.filter((id) => unlockedTools.includes(id)).map((tid) => {
+                const t = getWateringTool(tid);
+                const selected = equippedToolId === tid;
+                return (
+                  <button
+                    key={tid}
+                    type="button"
+                    className={`pv-tool-choice-chip ${selected ? 'is-selected' : ''}`}
+                    onClick={() => {
+                      equipWateringTool(tid);
+                      audioManager.playSfx('equip');
+                    }}
+                  >
+                    <strong>{t.shortName}</strong>
+                    <span>({t.maxTargets} {t.maxTargets === 1 ? 'flor' : 'flores'})</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div className="pv-modal-footer">

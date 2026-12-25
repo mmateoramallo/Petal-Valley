@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { FLOWER_SPECIES } from '../../constants/gameConfig.js';
 import { getCharacterById } from '../../features/characters/characterCatalog.js';
 import { buildJournalSummary } from '../../features/journal/journalLogic.js';
+import { MARKET_CATALOG } from '../../features/market/marketCatalog.js';
+import { getResidentLocationHint } from '../../features/npcs/npcBehavior.js';
 import { formatPetals } from '../../features/progression/economy.js';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { useProgressionStore } from '../../stores/useProgressionStore.js';
@@ -19,6 +21,8 @@ export function JournalModal() {
 
   const petals = useProgressionStore((s) => s.petals);
   const xp = useProgressionStore((s) => s.xp);
+  const activeOrder = useProgressionStore((s) => s.activeOrder);
+  const unlockedSpecies = useProgressionStore((s) => s.unlockedSpecies);
   const affinityByCharacter = useProgressionStore((s) => s.affinityByCharacter);
   const completedChapterIds = useProgressionStore((s) => s.completedChapterIds);
   const completedOrders = useProgressionStore((s) => s.completedOrders);
@@ -89,7 +93,7 @@ export function JournalModal() {
               setSelectedLetter(null);
             }}
           >
-            Vecinos (5)
+            Vecinos ({summary.characters.length})
           </button>
           <button
             type="button"
@@ -151,7 +155,9 @@ export function JournalModal() {
                     <div>
                       <strong>{c.name}</strong>
                       <span>
-                        {'🌿'.repeat(c.affinity.tier.leaves)} {c.story.completedCount}/{c.story.totalCount}
+                        {c.isMerchant
+                          ? '🏪 Mercado Botánico'
+                          : `${'🌿'.repeat(c.affinity.tier.leaves)} ${c.story.completedCount}/${c.story.totalCount}`}
                       </span>
                     </div>
                   </button>
@@ -162,16 +168,20 @@ export function JournalModal() {
                 <div className="pv-journal-char-head">
                   <CharacterPortrait
                     characterId={selectedChar.id}
-                    expression={selectedChar.story.completedCount > 0 ? 'happy' : 'neutral'}
+                    expression={selectedChar.isMerchant || selectedChar.story?.completedCount > 0 ? 'happy' : 'neutral'}
                     size={76}
                   />
                   <div>
                     <h3>{selectedChar.name}</h3>
                     <div className="pv-neighbor-epithet">{selectedChar.epithet}</div>
-                    <div className="pv-affinity-badge">
-                      {'🌿'.repeat(selectedChar.affinity.tier.leaves)} {selectedChar.affinity.tier.label}
-                      {' '}({selectedChar.affinity.points} pts)
-                    </div>
+                    {selectedChar.isMerchant ? (
+                      <div className="pv-affinity-badge">🏪 Comerciante del valle</div>
+                    ) : (
+                      <div className="pv-affinity-badge">
+                        {'🌿'.repeat(selectedChar.affinity.tier.leaves)} {selectedChar.affinity.tier.label}
+                        {' '}({selectedChar.affinity.points} pts)
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -195,35 +205,37 @@ export function JournalModal() {
                   </div>
                 )}
 
-                <div className="pv-journal-section">
-                  <h4>
-                    Capítulos descubiertos ({selectedChar.story.completedCount}/
-                    {selectedChar.story.totalCount})
-                  </h4>
-                  {selectedChar.story.completedChapters.length === 0 ? (
-                    <p className="pv-muted-text">
-                      Aún no has completado capítulos con {selectedChar.name}. Revisa sus cartas en
-                      el tablón del invernadero.
-                    </p>
-                  ) : (
-                    <ul className="pv-journal-chapters">
-                      {selectedChar.story.completedChapters.map((ch) => (
-                        <li key={ch.chapterId}>
-                          <strong>
-                            Cap. {ch.chapterNumber}: {ch.title}
-                          </strong>
-                          <span>{ch.summary}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {selectedChar.story.completedCount < selectedChar.story.totalCount && (
-                    <p className="pv-muted-text" style={{ marginTop: 8 }}>
-                      Quedan {selectedChar.story.totalCount - selectedChar.story.completedCount}{' '}
-                      capítulo(s) por descubrir en su historia.
-                    </p>
-                  )}
-                </div>
+                {!selectedChar.isMerchant && selectedChar.story && (
+                  <div className="pv-journal-section">
+                    <h4>
+                      Capítulos descubiertos ({selectedChar.story.completedCount}/
+                      {selectedChar.story.totalCount})
+                    </h4>
+                    {selectedChar.story.completedChapters.length === 0 ? (
+                      <p className="pv-muted-text">
+                        Aún no has completado capítulos con {selectedChar.name}. Revisa sus cartas en
+                        el tablón del invernadero.
+                      </p>
+                    ) : (
+                      <ul className="pv-journal-chapters">
+                        {selectedChar.story.completedChapters.map((ch) => (
+                          <li key={ch.chapterId}>
+                            <strong>
+                              Cap. {ch.chapterNumber}: {ch.title}
+                            </strong>
+                            <span>{ch.summary}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {selectedChar.story.completedCount < selectedChar.story.totalCount && (
+                      <p className="pv-muted-text" style={{ marginTop: 8 }}>
+                        Quedan {selectedChar.story.totalCount - selectedChar.story.completedCount}{' '}
+                        capítulo(s) por descubrir en su historia.
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -338,19 +350,99 @@ export function JournalModal() {
                     />
                   </div>
                   <small className="pv-muted-text">
-                    {summary.levelProgress.currentLevelXp} / {summary.levelProgress.xpForNextLevel}{' '}
-                    XP para el siguiente nivel
+                    {summary.levelProgress.isMaxLevel
+                      ? `Nivel máximo alcanzado (${summary.levelProgress.totalXp} XP totales)`
+                      : `${summary.levelProgress.currentLevelXp} / ${summary.levelProgress.xpForNextLevel} XP · Faltan ${Math.max(0, summary.levelProgress.xpForNextLevel - summary.levelProgress.currentLevelXp)} XP para Nivel ${summary.levelProgress.level + 1}`}
                   </small>
                 </div>
 
                 <div className="pv-petals-wallet">
                   <div className="pv-petals-amount">🌸 {formatPetals(summary.petals)}</div>
                   <p className="pv-market-teaser">
-                    Tus Pétalos se guardan para el <strong>Mercado Botánico</strong> que llegará en
-                    una próxima actualización.
+                    Visita el <strong>Mercado Botánico</strong> de Amelia para desbloquear nuevas
+                    especies, regaderas y papelería exclusiva.
                   </p>
                 </div>
               </div>
+
+              {activeOrder && (
+                <div className="pv-board-info-banner" style={{ marginTop: 10 }}>
+                  📍 <strong>Encargo activo:</strong> {activeOrder.title} —{' '}
+                  {getResidentLocationHint(activeOrder.characterId)}
+                </div>
+              )}
+
+              {(() => {
+                const allSpecies = Object.values(FLOWER_SPECIES);
+                const unlockedSet = new Set(unlockedSpecies || []);
+                const discovered = allSpecies.filter(
+                  (sp) => !sp.unlockable || unlockedSet.has(sp.id)
+                );
+                return (
+                  <div className="pv-journal-section" style={{ marginTop: 14 }}>
+                    <h4>
+                      Herbario y Colección Botánica (Especies descubiertas: {discovered.length}/
+                      {allSpecies.length})
+                    </h4>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+                        gap: 8,
+                        marginTop: 8,
+                      }}
+                    >
+                      {discovered.map((sp) => (
+                        <div
+                          key={sp.id}
+                          style={{
+                            display: 'flex',
+                            gap: 8,
+                            alignItems: 'center',
+                            background: '#fbf5e8',
+                            border: '1px solid #d7c7aa',
+                            borderRadius: 10,
+                            padding: '6px 8px',
+                          }}
+                        >
+                          <PixelFlowerIcon species={sp.id} size={28} />
+                          <div style={{ fontSize: 12, lineHeight: 1.3 }}>
+                            <strong>{sp.name}</strong>
+                            {sp.scientificName && (
+                              <div style={{ fontStyle: 'italic', color: '#6b5c4d', fontSize: 11 }}>
+                                {sp.scientificName}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {(() => {
+                const nextUnlocks = MARKET_CATALOG.filter(
+                  (item) => item.requiredLevel > summary.levelProgress.level
+                )
+                  .sort((a, b) => a.requiredLevel - b.requiredLevel)
+                  .slice(0, 3);
+                if (nextUnlocks.length === 0) return null;
+                return (
+                  <div className="pv-journal-section" style={{ marginTop: 12 }}>
+                    <h4>Próximos desbloqueos en el Mercado Botánico</h4>
+                    <div className="pv-order-req-list is-compact">
+                      {nextUnlocks.map((u) => (
+                        <div key={u.id} className="pv-order-req-chip">
+                          <span>
+                            Nv. {u.requiredLevel}: <strong>{u.name}</strong> ({u.price} 🌸)
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="pv-journal-stats-grid">
                 <div className="pv-stat-box">

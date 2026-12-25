@@ -42,3 +42,21 @@ Cada personaje dispone de 3 expresiones intercambiables: `neutral`, `happy` y `e
 | Cliente habitual | `25` | 🌿🌿 |
 | Amistad | `60` | 🌿🌿🌿 |
 | Persona de confianza | `100` | 🌿🌿🌿🌿 |
+
+
+## 6. Amelia — Comerciante botánica (Fase 7)
+- **ID**: `amelia`
+- **Rol**: Encargada del Mercado Botánico (`isMerchant: true`).
+- **Personalidad**: Curiosa, entusiasta, emprendedora y amable. Conoce a Arthur desde hace años y recorrió pueblos vecinos reuniendo semillas, herramientas y papelería artesanal.
+- **Retratos**: `amelia_neutral.svg`, `amelia_happy.svg`, `amelia_emotional.svg` en `public/assets/characters/npcs/`.
+- **Diario del valle**: Reconocida como comerciante sin mostrar capítulos narrativos inexistentes (preparada para expansión futura).
+
+
+## Representación física en el valle (Fase 8)
+Los cinco habitantes narrativos y Amelia ahora están físicamente presentes en el mundo en **3D** (`StylizedNpc3D.jsx` / `ValleyResidents3D.jsx`) y **2D** (`residentSpritesheet.js` / `ameliaSpritesheet.js`), respetando sus retratos SVG originales:
+- **Elena**: cabello plateado recogido en rodete, cárdigan malva y detalle floral.
+- **Oliver**: cabello castaño, gafas redondas, chaleco azul marino y corbata terracota.
+- **Violeta**: cabello oscuro ciruela, abrigo elegante, pañuelo crema y broche botánico.
+- **Arthur**: sombrero de paja, barba blanca y overol verde oliva.
+- **Clara**: cabello cobrizo, boina terracota y delantal artístico.
+- **Amelia**: cabello castaño, gafas redondas, delantal verde salvia y accesorio floral detrás del mostrador del Mercado Botánico.

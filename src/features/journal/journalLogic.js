@@ -1,5 +1,5 @@
 import { getAffinityProgress } from '../characters/characterAffinity.js';
-import { getAllCharacters } from '../characters/characterCatalog.js';
+import { AMELIA_CHARACTER, getAllCharacters } from '../characters/characterCatalog.js';
 import { getCharacterTip } from '../characters/dialogueEngine.js';
 import {
   ALL_NARRATIVE_CHAPTERS,
@@ -26,12 +26,24 @@ export function buildJournalSummary(progressionState) {
 
     return {
       ...char,
+      isMerchant: false,
       affinity,
       story,
       completedOrdersCount: charCompletedOrders.length,
       letters: charLetters,
       tip: getCharacterTip(char.id, story.completedCount),
     };
+  });
+
+  // Include Amelia as Valley Merchant (without nonexistent narrative chapters)
+  characterEntries.push({
+    ...AMELIA_CHARACTER,
+    isMerchant: true,
+    affinity: null,
+    story: null,
+    completedOrdersCount: 0,
+    letters: [],
+    tip: AMELIA_CHARACTER.dialogues.firstVisit,
   });
 
   const levelProgress = getLevelProgress(progressionState.xp || 0);

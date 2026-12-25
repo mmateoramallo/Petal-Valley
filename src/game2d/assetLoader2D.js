@@ -58,6 +58,30 @@ export const ASSET_MANIFEST_2D = {
     height: 88,
     anchor: [0.5, 0.85],
   },
+  botanicalMarket: {
+    url: './assets/objects/botanical_market_2d.svg',
+    width: 112,
+    height: 96,
+    anchor: [0.5, 0.85],
+  },
+  greenhouseExterior: {
+    url: './assets/objects/greenhouse_exterior_2d.svg',
+    width: 192,
+    height: 128,
+    anchor: [0.5, 0.88],
+  },
+  marketExterior: {
+    url: './assets/objects/market_exterior_2d.svg',
+    width: 176,
+    height: 128,
+    anchor: [0.5, 0.88],
+  },
+  plazaFountain: {
+    url: './assets/objects/fountain_2d.svg',
+    width: 96,
+    height: 88,
+    anchor: [0.5, 0.72],
+  },
 };
 
 const loadedImages = new Map();

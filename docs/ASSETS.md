@@ -47,3 +47,19 @@ Si un ilustrador o artista pixel art desea reemplazar los recursos actuales por 
 - `public/assets/objects/order_board_2d.svg` — `48×44` lógico (`96×88` px), anclaje `(0.5, 0.85)`. Tablón artesanal de madera con cartas, sobres, sellos de lacre y enredadera botánica.
 - `public/assets/characters/npcs/<id>_<expression>.svg` — `32×32` lógico (`64×64` px), 15 retratos originales pixel art para `elena`, `oliver`, `violeta`, `arthur` y `clara` × `neutral`, `happy`, `emotional`.
 - `public/assets/characters/npcs/manifest.json` — Metadatos versionados de resolución, formato y rutas para reemplazar o ampliar expresiones sin modificar la lógica narrativa.
+
+
+---
+
+## 4. Recursos añadidos en Fase 7 (Mercado Botánico y nuevas especies)
+
+- `public/assets/objects/botanical_market_2d.svg` — `56×48` lógico (`112×96` px), anclaje `(0.5, 0.85)`. Puesto artesanal con toldo verde salvia/crema, sobres de semillas, regadera de cobre y rollos de papel.
+- `public/assets/characters/npcs/amelia_{neutral,happy,emotional}.svg` — 3 retratos originales pixel art `32×32` lógico (`64×64` px) para Amelia, registrados en `manifest.json`.
+- Arte completo para `peony` y `hydrangea` en `pixelTextures.js` (3D), `pixelSprites2D.js` (2D), `PixelFlowerIcon.jsx` (inventario/HUD) y `FloralIllustration.jsx` (Taller Botánico y `GiftView`).
+
+
+## Recursos originales incorporados en Fase 8
+- **Señalización en madera procedural (`src/game/materials/signTextures.js`)**: texturas `CanvasTexture` originales en memoria para `← Invernadero`, `Mercado Botánico →`, `Petal Valley`, `Mercado Botánico` y `Mercado de Amelia`.
+- **Spritesheets 2D de habitantes (`src/game2d/residentSpritesheet.js` y `src/game2d/ameliaSpritesheet.js`)**: frames `32×44` generados proceduralmente con estética pixel art original para Elena, Oliver, Violeta, Arthur, Clara y Amelia.
+- **Modelos 3D volumétricos (`src/game/objects/StylizedNpc3D.jsx`, `ValleyResidents3D.jsx`, `HeldBouquet3D.jsx`)**: geometrías low-poly originales con materiales mates cálidos.
+- **Audio procedural (`src/utils/audioManager.js`)**: ambientación diferenciada por zona y SFX `doorTransition`, `shopBell` y `npcGreet` sin activos externos con derechos de terceros.

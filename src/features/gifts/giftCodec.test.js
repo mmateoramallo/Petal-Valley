@@ -49,7 +49,7 @@ describe('giftCodec (v1, v2, and compact v3)', () => {
       sender: 'A',
       recipient: 'B',
       message: 'Hola',
-      flowers: [{ type: 'orchid', quantity: 1 }],
+      flowers: [{ type: 'venus_flytrap', quantity: 1 }],
     });
     expect(badSpecies.ok).toBe(false);
   });
@@ -169,5 +169,26 @@ describe('giftCodec (v1, v2, and compact v3)', () => {
       'lavender',
       'red_spider_lily',
     ]);
+  });
+
+  it('encodes & decodes Phase 7 peony, hydrangea, exclusive wrappings & silk ribbons while preserving indices 0..7', () => {
+    const encoded = encodeGiftToHash({
+      sender: 'Amelia',
+      recipient: 'Visitante',
+      message: 'Un ramo con peonías, hortensias y papel celestial',
+      items: [
+        { type: 'peony', x: -0.2, y: 0.05, rotation: -8, scale: 1.05, zIndex: 1 },
+        { type: 'hydrangea', x: 0.22, y: -0.04, rotation: 10, scale: 1.08, zIndex: 2 },
+      ],
+      wrapping: 'celestial',
+      ribbon: 'silk_gold',
+    });
+    expect(encoded.ok).toBe(true);
+
+    const decoded = decodeGiftFromEncoded(encoded.encoded);
+    expect(decoded.ok).toBe(true);
+    expect(decoded.gift.items.map((i) => i.type)).toEqual(['peony', 'hydrangea']);
+    expect(decoded.gift.wrapping).toBe('celestial');
+    expect(decoded.gift.ribbon).toBe('silk_gold');
   });
 });

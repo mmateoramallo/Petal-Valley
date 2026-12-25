@@ -325,6 +325,207 @@ export function FloralIllustration({ species = 'rose', size = 96 }) {
           ))}
         </g>
       )}
+
+      {/* PEONY (Paeonia lactiflora) — Abundant overlapping pastel-pink rounded petals */}
+      {species === 'peony' && (
+        <g>
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <ellipse
+              key={`peony-outer-${deg}`}
+              cx="50"
+              cy="19"
+              rx="13"
+              ry="14"
+              fill="#e388a2"
+              stroke="#9e4862"
+              strokeWidth="1.2"
+              transform={`rotate(${deg} 50 34)`}
+            />
+          ))}
+          {[22, 72, 122, 172, 222, 272, 322].map((deg) => (
+            <ellipse
+              key={`peony-mid-${deg}`}
+              cx="50"
+              cy="24"
+              rx="10.5"
+              ry="11"
+              fill="#f5b3c4"
+              stroke="#b85d78"
+              strokeWidth="1"
+              transform={`rotate(${deg} 50 34)`}
+            />
+          ))}
+          {[0, 60, 120, 180, 240, 300].map((deg) => (
+            <ellipse
+              key={`peony-in-${deg}`}
+              cx="50"
+              cy="28"
+              rx="7.5"
+              ry="8"
+              fill="#ffd9e4"
+              stroke="#d47d96"
+              strokeWidth="0.9"
+              transform={`rotate(${deg} 50 34)`}
+            />
+          ))}
+          <circle cx="50" cy="34" r="6.5" fill="#ffe6ee" />
+          <circle cx="50" cy="34" r="3.4" fill="#ffe89c" />
+        </g>
+      )}
+
+      {/* HYDRANGEA (Hydrangea macrophylla) — Rounded cluster of soft-blue & periwinkle florets */}
+      {species === 'hydrangea' && (
+        <g>
+          <circle cx="50" cy="34" r="24" fill="#638bc9" stroke="#3c5c94" strokeWidth="1.4" />
+          {[
+            [36, 24, '#8db8f0'],
+            [50, 18, '#a69ee8'],
+            [64, 24, '#8db8f0'],
+            [30, 36, '#a9cdf7'],
+            [44, 30, '#b9aef2'],
+            [58, 31, '#a9cdf7'],
+            [70, 37, '#99b8ed'],
+            [38, 46, '#9cbff2'],
+            [52, 43, '#c4baf7'],
+            [64, 46, '#8db8f0'],
+            [50, 34, '#cfe3ff'],
+          ].map(([cx, cy, fill], idx) => (
+            <g key={`hyd-${idx}`} transform={`translate(${cx}, ${cy})`}>
+              <ellipse cx="0" cy="-4.5" rx="4.2" ry="5" fill={fill} stroke="#4b6ea8" strokeWidth="0.8" />
+              <ellipse cx="0" cy="4.5" rx="4.2" ry="5" fill={fill} stroke="#4b6ea8" strokeWidth="0.8" />
+              <ellipse cx="-4.5" cy="0" rx="5" ry="4.2" fill={fill} stroke="#4b6ea8" strokeWidth="0.8" />
+              <ellipse cx="4.5" cy="0" rx="5" ry="4.2" fill={fill} stroke="#4b6ea8" strokeWidth="0.8" />
+              <circle cx="0" cy="0" r="1.8" fill="#f5f8ff" />
+            </g>
+          ))}
+        </g>
+      )}
+
+      {/* COSMOS — 8 delicate notched pink petals with sunny button center */}
+      {species === 'cosmos' && (
+        <g>
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg, idx) => (
+            <ellipse
+              key={`cosmos-${deg}`}
+              cx="50"
+              cy="15"
+              rx="6.2"
+              ry="14"
+              fill={idx % 2 === 0 ? '#f08ca8' : '#f7a6bd'}
+              stroke="#b85473"
+              strokeWidth="1.1"
+              transform={`rotate(${deg} 50 32)`}
+            />
+          ))}
+          <circle cx="50" cy="32" r="6.8" fill="#ffd447" stroke="#c48a1a" strokeWidth="1.2" />
+        </g>
+      )}
+
+      {/* GYPSOPHILA — Airy branching baby's breath filler spray */}
+      {species === 'gypsophila' && (
+        <g>
+          <path d="M50 56 Q34 38 26 24 M50 56 Q66 36 74 22 M50 48 Q38 24 42 12 M50 48 Q62 24 58 14" stroke="#588f42" strokeWidth="1.6" fill="none" />
+          {[
+            [26, 24], [34, 18], [42, 12], [50, 20], [58, 14], [66, 19], [74, 22], [32, 34], [68, 34], [48, 32],
+          ].map(([cx, cy], idx) => (
+            <g key={`gyp-${idx}`}>
+              <circle cx={cx} cy={cy} r="4.5" fill="#ffffff" stroke="#c7ccb8" strokeWidth="1" />
+              <circle cx={cx} cy={cy} r="1.5" fill="#f0e8be" />
+            </g>
+          ))}
+        </g>
+      )}
+
+      {/* IRIS — Upright violet standards & arched falls with golden beard */}
+      {species === 'iris' && (
+        <g>
+          <ellipse cx="42" cy="20" rx="8" ry="13" fill="#8b68d4" stroke="#472c82" strokeWidth="1.2" transform="rotate(-14 42 20)" />
+          <ellipse cx="58" cy="20" rx="8" ry="13" fill="#8b68d4" stroke="#472c82" strokeWidth="1.2" transform="rotate(14 58 20)" />
+          <ellipse cx="50" cy="17" rx="7" ry="14" fill="#9f7ee6" stroke="#472c82" strokeWidth="1.2" />
+          <ellipse cx="38" cy="36" rx="10" ry="8" fill="#5b3aa1" stroke="#361f69" strokeWidth="1.2" transform="rotate(-22 38 36)" />
+          <ellipse cx="62" cy="36" rx="10" ry="8" fill="#5b3aa1" stroke="#361f69" strokeWidth="1.2" transform="rotate(22 62 36)" />
+          <ellipse cx="50" cy="40" rx="9" ry="10" fill="#6f4eb8" stroke="#361f69" strokeWidth="1.2" />
+          <ellipse cx="50" cy="35" rx="3" ry="6" fill="#f2c64b" />
+        </g>
+      )}
+
+      {/* DAHLIA — Geometric coral-peach layered petals */}
+      {species === 'dahlia' && (
+        <g>
+          {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
+            <ellipse key={`d-out-${deg}`} cx="50" cy="14" rx="5.5" ry="13" fill="#d9543c" stroke="#8a2c1b" strokeWidth="1" transform={`rotate(${deg} 50 32)`} />
+          ))}
+          {[15, 51, 87, 123, 159, 195, 231, 267, 303, 339].map((deg) => (
+            <ellipse key={`d-mid-${deg}`} cx="50" cy="19" rx="4.8" ry="10" fill="#f07e67" stroke="#a63c29" strokeWidth="0.9" transform={`rotate(${deg} 50 32)`} />
+          ))}
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <ellipse key={`d-in-${deg}`} cx="50" cy="24" rx="3.8" ry="6.5" fill="#ffbfa8" transform={`rotate(${deg} 50 32)`} />
+          ))}
+          <circle cx="50" cy="32" r="4.8" fill="#ffe49e" />
+        </g>
+      )}
+
+      {/* ORCHID — Exotic Phalaenopsis butterfly petals & spotted lip */}
+      {species === 'orchid' && (
+        <g>
+          <ellipse cx="50" cy="18" rx="9" ry="12" fill="#c98be8" stroke="#6b348c" strokeWidth="1.2" />
+          <ellipse cx="32" cy="30" rx="14" ry="10" fill="#b06bd4" stroke="#6b348c" strokeWidth="1.2" transform="rotate(-12 32 30)" />
+          <ellipse cx="68" cy="30" rx="14" ry="10" fill="#b06bd4" stroke="#6b348c" strokeWidth="1.2" transform="rotate(12 68 30)" />
+          <ellipse cx="40" cy="43" rx="8" ry="10" fill="#8d4ab3" stroke="#5a2678" strokeWidth="1.2" transform="rotate(18 40 43)" />
+          <ellipse cx="60" cy="43" rx="8" ry="10" fill="#8d4ab3" stroke="#5a2678" strokeWidth="1.2" transform="rotate(-18 60 43)" />
+          <ellipse cx="50" cy="36" rx="7" ry="8" fill="#f7d4e8" stroke="#8d4ab3" strokeWidth="1" />
+          <circle cx="50" cy="34" r="3" fill="#ffe082" />
+        </g>
+      )}
+
+      {/* FORGET-ME-NOT — Tiny sky-blue 5-petal florets with sunny centers */}
+      {species === 'forget_me_not' && (
+        <g>
+          <path d="M50 56 Q36 38 30 24 M50 56 Q64 38 70 24 M50 48 L50 18" stroke="#4f853c" strokeWidth="1.6" fill="none" />
+          {[
+            [30, 24], [42, 16], [58, 16], [70, 24], [38, 34], [62, 34], [50, 27],
+          ].map(([cx, cy], idx) => (
+            <g key={`fmn-${idx}`} transform={`translate(${cx}, ${cy})`}>
+              <circle cx="0" cy="-4" r="3.4" fill="#6ea8e8" stroke="#3c6ca3" strokeWidth="0.8" />
+              <circle cx="4" cy="-1" r="3.4" fill="#6ea8e8" stroke="#3c6ca3" strokeWidth="0.8" />
+              <circle cx="2.5" cy="3.5" r="3.4" fill="#6ea8e8" stroke="#3c6ca3" strokeWidth="0.8" />
+              <circle cx="-2.5" cy="3.5" r="3.4" fill="#6ea8e8" stroke="#3c6ca3" strokeWidth="0.8" />
+              <circle cx="-4" cy="-1" r="3.4" fill="#6ea8e8" stroke="#3c6ca3" strokeWidth="0.8" />
+              <circle cx="0" cy="0" r="2.2" fill="#ffe27a" />
+            </g>
+          ))}
+        </g>
+      )}
+
+      {/* MIDNIGHT ROSE — Deep velvety plum-crimson layered rose */}
+      {species === 'midnight_rose' && (
+        <g>
+          <ellipse cx="38" cy="34" rx="14" ry="13" fill="#2b132b" stroke="#1a091a" strokeWidth="1.3" />
+          <ellipse cx="62" cy="34" rx="14" ry="13" fill="#2b132b" stroke="#1a091a" strokeWidth="1.3" />
+          <ellipse cx="50" cy="24" rx="15" ry="14" fill="#4a2348" stroke="#1a091a" strokeWidth="1.3" />
+          <ellipse cx="50" cy="36" rx="16" ry="14" fill="#6e2b52" stroke="#2b132b" strokeWidth="1.3" />
+          <path d="M39 30 Q50 18 61 30 Q54 41 46 41 Z" fill="#a63a5b" stroke="#4a2348" strokeWidth="1.1" />
+          <circle cx="50" cy="31" r="4.5" fill="#2b132b" />
+        </g>
+      )}
+
+      {/* CHERRY BLOSSOM — Woody flowering sakura branchlet */}
+      {species === 'cherry_blossom' && (
+        <g>
+          <path d="M48 64 Q44 42 32 22 M46 48 Q58 34 72 24" stroke="#6b442b" strokeWidth="4.2" fill="none" strokeLinecap="round" />
+          {[
+            [32, 22], [44, 16], [58, 28], [72, 24], [38, 36],
+          ].map(([cx, cy], idx) => (
+            <g key={`sakura-${idx}`} transform={`translate(${cx}, ${cy})`}>
+              {[0, 72, 144, 216, 288].map((deg) => (
+                <ellipse key={deg} cx="0" cy="-6" rx="4" ry="5.5" fill="#f7bfd0" stroke="#c97a93" strokeWidth="0.9" transform={`rotate(${deg})`} />
+              ))}
+              <circle cx="0" cy="0" r="2.6" fill="#ffd9e6" />
+              <circle cx="0" cy="0" r="1.3" fill="#e86f8c" />
+            </g>
+          ))}
+        </g>
+      )}
     </svg>
   );
 }

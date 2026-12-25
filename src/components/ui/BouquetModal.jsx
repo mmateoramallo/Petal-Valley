@@ -16,7 +16,17 @@ import {
 } from '../../features/bouquet/bouquetEditorLogic.js';
 import { encodeGiftToHash } from '../../features/gifts/giftCodec.js';
 import { getCharacterById } from '../../features/characters/characterCatalog.js';
-import { deliverActiveOrder } from '../../features/orders/orderService.js';
+import {
+  isRibbonUnlocked,
+  isSpeciesUnlocked,
+  isWrappingUnlocked,
+} from '../../features/market/unlockLogic.js';
+import {
+  cancelPendingPhysicalDelivery,
+  deliverActiveOrder,
+  prepareBouquetForPhysicalDelivery,
+} from '../../features/orders/orderService.js';
+import { getResidentLocationHint } from '../../features/npcs/npcBehavior.js';
 import { validateBouquetForOrder } from '../../features/orders/orderValidation.js';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { useGardenStore } from '../../stores/useGardenStore.js';
@@ -37,7 +47,11 @@ export function BouquetModal() {
   const consumeFlowersForBouquet = useGardenStore((s) => s.consumeFlowersForBouquet);
 
   const activeOrder = useProgressionStore((s) => s.activeOrder);
+  const pendingDelivery = useProgressionStore((s) => s.pendingDelivery);
   const isDelivering = useProgressionStore((s) => s.isDelivering);
+  const unlockedSpecies = useProgressionStore((s) => s.unlockedSpecies);
+  const unlockedWrappings = useProgressionStore((s) => s.unlockedWrappings);
+  const unlockedRibbons = useProgressionStore((s) => s.unlockedRibbons);
 
   const isOrderMode = bouquetContext === 'order' && Boolean(activeOrder);
   const orderCharacter = activeOrder ? getCharacterById(activeOrder.characterId) : null;
@@ -353,6 +367,36 @@ export function BouquetModal() {
     openModal('order-complete');
   };
 
+  const handlePreparePhysicalDelivery = () => {
+    if (!isOrderMode || !activeOrder || isDelivering) return;
+    setErrorMsg('');
+
+    const res = prepareBouquetForPhysicalDelivery({ items, wrapping, ribbon });
+    if (!res.ok) {
+      setErrorMsg(res.reason || 'No se pudo preparar el ramo para entrega presencial.');
+      return;
+    }
+
+    audioManager.playSfx('bouquet');
+    const hint = getResidentLocationHint(activeOrder.characterId);
+    setStep(1);
+    setItems([]);
+    setUndoStack([]);
+    setRedoStack([]);
+    setSelectedUid(null);
+    setCraftedLink('');
+    setErrorMsg('');
+    closeModal();
+    showNotice('¡Ramo listo para llevar!', `${hint}. Acércate para entregarlo en persona.`);
+  };
+
+  const handleCancelPreparedDelivery = () => {
+    const res = cancelPendingPhysicalDelivery();
+    if (!res.ok) return;
+    audioManager.playSfx('paper');
+    showNotice('Reserva cancelada', 'Tus flores regresaron intactas a la mochila.');
+  };
+
   const handleSwitchContext = (nextCtx) => {
     if (craftedLink) return;
     audioManager.playSfx('menu');
@@ -507,7 +551,11 @@ export function BouquetModal() {
                 </small>
               </div>
               <div className="pv-botanical-cards">
-                {Object.values(FLOWER_SPECIES).map((sp) => {
+                {Object.values(FLOWER_SPECIES)
+                  .filter(
+                    (sp) => isSpeciesUnlocked(sp.id, unlockedSpecies) || (inventory[sp.id] || 0) > 0
+                  )
+                  .map((sp) => {
                   const stock = inventory[sp.id] || 0;
                   const used = items.filter((i) => i.type === sp.id).length;
                   const remaining = Math.max(0, stock - used);
@@ -664,43 +712,73 @@ export function BouquetModal() {
             <aside className="pv-craft-panel">
               <h3 className="pv-craft-heading">Papel artesanal</h3>
               <div className="pv-paper-cards">
-                {WRAPPING_OPTIONS.map((w) => (
-                  <button
-                    key={w.id}
-                    type="button"
-                    className={`pv-paper-choice ${wrapping === w.id ? 'is-selected' : ''}`}
-                    onClick={() => {
-                      setWrapping(w.id);
-                      audioManager.playSfx('paper');
-                    }}
-                  >
-                    <span
-                      className="pv-paper-fold-icon"
-                      style={{ backgroundColor: w.color, borderColor: w.border }}
-                    />
-                    <span>{w.label}</span>
-                  </button>
-                ))}
+                {WRAPPING_OPTIONS.map((w) => {
+                  const unlocked = isWrappingUnlocked(w.id, unlockedWrappings);
+                  return (
+                    <button
+                      key={w.id}
+                      type="button"
+                      className={`pv-paper-choice ${wrapping === w.id ? 'is-selected' : ''} ${
+                        unlocked ? '' : 'is-locked-item'
+                      }`}
+                      onClick={() => {
+                        if (!unlocked) {
+                          audioManager.playSfx('paper');
+                          setErrorMsg(
+                            `${w.label} está disponible en el Mercado Botánico de Amelia.`
+                          );
+                          return;
+                        }
+                        setErrorMsg('');
+                        setWrapping(w.id);
+                        audioManager.playSfx('paper');
+                      }}
+                    >
+                      <span
+                        className="pv-paper-fold-icon"
+                        style={{ backgroundColor: w.color, borderColor: w.border }}
+                      />
+                      <span>
+                        {unlocked ? w.label : `🔒 ${w.label}`}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
               <h3 className="pv-craft-heading">Cinta y moño</h3>
               <div className="pv-ribbon-choices">
-                {RIBBON_OPTIONS.map((r) => (
-                  <button
-                    key={r.id}
-                    type="button"
-                    title={r.label}
-                    className={`pv-ribbon-pill ${ribbon === r.id ? 'is-selected' : ''}`}
-                    onClick={() => {
-                      setRibbon(r.id);
-                      audioManager.playSfx('paper');
-                    }}
-                  >
-                    <span className="pv-ribbon-dot" style={{ backgroundColor: r.color }} />
-                    <span>{r.label}</span>
-                  </button>
-                ))}
+                {RIBBON_OPTIONS.map((r) => {
+                  const unlocked = isRibbonUnlocked(r.id, unlockedRibbons);
+                  return (
+                    <button
+                      key={r.id}
+                      type="button"
+                      title={unlocked ? r.label : `${r.label} (Mercado Botánico)`}
+                      className={`pv-ribbon-pill ${ribbon === r.id ? 'is-selected' : ''} ${
+                        unlocked ? '' : 'is-locked-item'
+                      }`}
+                      onClick={() => {
+                        if (!unlocked) {
+                          audioManager.playSfx('paper');
+                          setErrorMsg(
+                            `${r.label} está disponible en el Mercado Botánico de Amelia.`
+                          );
+                          return;
+                        }
+                        setErrorMsg('');
+                        setRibbon(r.id);
+                        audioManager.playSfx('paper');
+                      }}
+                    >
+                      <span className="pv-ribbon-dot" style={{ backgroundColor: r.color }} />
+                      <span>{unlocked ? r.label : `🔒 ${r.label}`}</span>
+                    </button>
+                  );
+                })}
               </div>
+
+              {errorMsg && <div className="pv-error-banner">{errorMsg}</div>}
 
               <div className="pv-craft-nav">
                 <button
@@ -780,23 +858,49 @@ export function BouquetModal() {
 
                   {errorMsg && <div className="pv-error-banner">{errorMsg}</div>}
 
-                  <div className="pv-craft-nav">
-                    <button
-                      type="button"
-                      className="pv-btn pv-btn-secondary pv-btn-compact-mobile"
-                      onClick={() => setStep(2)}
-                    >
-                      ← Papel
-                    </button>
-                    <button
-                      type="button"
-                      className="pv-btn pv-btn-primary pv-btn-compact-mobile"
-                      disabled={isDelivering || !orderValidation?.ok}
-                      onClick={handleDeliverOrder}
-                    >
-                      {isDelivering ? 'Entregando...' : '💐 Entregar encargo'}
-                    </button>
-                  </div>
+                  {pendingDelivery && pendingDelivery.orderId === activeOrder.id ? (
+                    <div className="pv-board-info-banner" style={{ marginTop: 10 }}>
+                      <strong>💐 Ya tienes un ramo preparado para entregar en persona.</strong>
+                      <div style={{ marginTop: 4 }}>
+                        {getResidentLocationHint(activeOrder.characterId)}.
+                      </div>
+                      <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="pv-btn pv-btn-secondary pv-btn-sm"
+                          onClick={handleCancelPreparedDelivery}
+                        >
+                          ↩️ Cancelar reserva y devolver flores
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="pv-craft-nav" style={{ flexWrap: 'wrap', gap: 8 }}>
+                      <button
+                        type="button"
+                        className="pv-btn pv-btn-secondary pv-btn-compact-mobile"
+                        onClick={() => setStep(2)}
+                      >
+                        ← Papel
+                      </button>
+                      <button
+                        type="button"
+                        className="pv-btn pv-btn-secondary pv-btn-compact-mobile"
+                        disabled={isDelivering || !orderValidation?.ok}
+                        onClick={handlePreparePhysicalDelivery}
+                      >
+                        🚶 Llevar en persona
+                      </button>
+                      <button
+                        type="button"
+                        className="pv-btn pv-btn-primary pv-btn-compact-mobile"
+                        disabled={isDelivering || !orderValidation?.ok}
+                        onClick={handleDeliverOrder}
+                      >
+                        {isDelivering ? 'Entregando...' : '💐 Entregar ahora'}
+                      </button>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <>

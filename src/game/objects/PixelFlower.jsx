@@ -2,8 +2,10 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { FLOWER_SPECIES, GROWTH_STAGES } from '../../constants/gameConfig.js';
+import { getWateringTool } from '../../features/tools/toolCatalog.js';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { useGardenStore } from '../../stores/useGardenStore.js';
+import { useProgressionStore } from '../../stores/useProgressionStore.js';
 import { Interactable } from '../interactions/Interactable.jsx';
 import { getPixelTexture } from '../materials/pixelTextures.js';
 
@@ -147,15 +149,26 @@ export function PixelFlower({
       return;
     }
 
-    const res = waterPlant(id, true);
+    const equippedToolId = useProgressionStore.getState().equippedToolId || 'basic_can';
+    const tool = getWateringTool(equippedToolId);
+    const res = waterPlant(id, true, Date.now(), equippedToolId);
     if (res.ok) {
       pulseRef.current = 1;
       emitActionEvent('water', id);
       onWateredEffect?.(position);
-      showNotice(
-        `Regaste ${info.shortName}`,
-        '¡Las gotas refrescaron la tierra! Pronto florecerá.'
-      );
+      if (res.wateredCount > 1) {
+        showNotice(
+          `Regaste ${res.wateredCount} plantas`,
+          `Tu ${tool.name} hidrató ${info.shortName} y ${res.wateredCount - 1} planta(s) cercana(s).`,
+          species
+        );
+      } else {
+        showNotice(
+          `Regaste ${info.shortName}`,
+          '¡Las gotas refrescaron la tierra! Pronto florecerá.',
+          species
+        );
+      }
     } else {
       showNotice(info.shortName, res.reason);
     }
@@ -184,24 +197,56 @@ export function PixelFlower({
       )}
 
       <group ref={swayRef} position={[0, 0, 0]} rotation={[0, rotationY, 0]}>
-        <mesh position={[0, baseHeight / 2, 0]} castShadow>
-          <planeGeometry args={[baseWidth, baseHeight]} />
-          <meshStandardMaterial
-            map={texture}
-            alphaTest={0.5}
-            side={THREE.DoubleSide}
-            roughness={0.85}
-          />
-        </mesh>
-        <mesh position={[0, baseHeight / 2, 0]} rotation={[0, Math.PI / 2, 0]} castShadow>
-          <planeGeometry args={[baseWidth, baseHeight]} />
-          <meshStandardMaterial
-            map={texture}
-            alphaTest={0.5}
-            side={THREE.DoubleSide}
-            roughness={0.85}
-          />
-        </mesh>
+        {species === 'cherry_blossom' ? (
+          <group>
+            {/* Ornamental Cherry Blossom Mini-Tree */}
+            <mesh position={[0, 0.36, 0]} castShadow>
+              <cylinderGeometry args={[0.055, 0.085, 0.72, 7]} />
+              <meshStandardMaterial color="#6b442b" roughness={0.9} />
+            </mesh>
+            <mesh position={[-0.14, 0.62, 0.04]} rotation={[0, 0, 0.55]} castShadow>
+              <cylinderGeometry args={[0.025, 0.04, 0.28, 6]} />
+              <meshStandardMaterial color="#6b442b" roughness={0.9} />
+            </mesh>
+            <mesh position={[0.14, 0.66, -0.04]} rotation={[0, 0, -0.5]} castShadow>
+              <cylinderGeometry args={[0.025, 0.04, 0.28, 6]} />
+              <meshStandardMaterial color="#6b442b" roughness={0.9} />
+            </mesh>
+            <mesh position={[0, 0.86, 0]} castShadow>
+              <dodecahedronGeometry args={[0.34, 0]} />
+              <meshStandardMaterial color="#f7bfd0" roughness={0.82} flatShading />
+            </mesh>
+            <mesh position={[-0.22, 0.76, 0.08]} castShadow>
+              <dodecahedronGeometry args={[0.24, 0]} />
+              <meshStandardMaterial color="#ffd9e6" roughness={0.82} flatShading />
+            </mesh>
+            <mesh position={[0.22, 0.8, -0.06]} castShadow>
+              <dodecahedronGeometry args={[0.25, 0]} />
+              <meshStandardMaterial color="#f2a7be" roughness={0.82} flatShading />
+            </mesh>
+          </group>
+        ) : (
+          <>
+            <mesh position={[0, baseHeight / 2, 0]} castShadow>
+              <planeGeometry args={[baseWidth, baseHeight]} />
+              <meshStandardMaterial
+                map={texture}
+                alphaTest={0.5}
+                side={THREE.DoubleSide}
+                roughness={0.85}
+              />
+            </mesh>
+            <mesh position={[0, baseHeight / 2, 0]} rotation={[0, Math.PI / 2, 0]} castShadow>
+              <planeGeometry args={[baseWidth, baseHeight]} />
+              <meshStandardMaterial
+                map={texture}
+                alphaTest={0.5}
+                side={THREE.DoubleSide}
+                roughness={0.85}
+              />
+            </mesh>
+          </>
+        )}
       </group>
     </Interactable>
   );

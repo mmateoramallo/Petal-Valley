@@ -1,8 +1,16 @@
-# Guía de Despliegue Estático — Cloudflare Pages
+# Guía de Despliegue Estático — Cloudflare Workers Static Assets / Pages
 
 **Petal Valley** es una aplicación 100% frontend compilada con Vite. No requiere servidores, bases de datos ni variables de entorno privadas.
 
-## Configuración recomendada en Cloudflare Pages
+## Despliegue en Cloudflare Workers Static Assets (recomendado)
+
+1. Conecta el repositorio en **Cloudflare Dashboard → Workers & Pages → Create → Workers** (o mediante Wrangler con `assets: { directory: "./dist" }`).
+2. Configura:
+   - **Build command**: `npm run build`
+   - **Static assets directory**: `dist`
+   - **Environment variables**: Ninguna requerida.
+
+## Alternativa: Cloudflare Pages
 
 1. Conecta tu repositorio Git (GitHub / GitLab) en **Cloudflare Dashboard → Workers & Pages → Create → Pages**.
 2. Configura los parámetros de compilación:

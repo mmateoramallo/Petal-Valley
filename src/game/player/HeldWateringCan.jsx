@@ -1,7 +1,9 @@
 import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { getWateringTool } from '../../features/tools/toolCatalog.js';
 import { useGameStore } from '../../stores/useGameStore.js';
+import { useProgressionStore } from '../../stores/useProgressionStore.js';
 
 const LOCAL_OFFSET = new THREE.Vector3(0.36, -0.28, -0.52);
 
@@ -20,6 +22,8 @@ export function HeldWateringCan() {
   const gamePhase = useGameStore((s) => s.gamePhase);
   const activeModal = useGameStore((s) => s.activeModal);
   const lastActionEvent = useGameStore((s) => s.lastActionEvent);
+  const equippedToolId = useProgressionStore((s) => s.equippedToolId);
+  const tool = getWateringTool(equippedToolId);
 
   useFrame((_, delta) => {
     const group = groupRef.current;
@@ -69,24 +73,36 @@ export function HeldWateringCan() {
     <group ref={groupRef} visible={false}>
       <mesh position={[0, 0, 0]}>
         <cylinderGeometry args={[0.13, 0.15, 0.26, 8]} />
-        <meshStandardMaterial color="#67946c" roughness={0.55} metalness={0.2} />
+        <meshStandardMaterial
+          color={tool.bodyColor}
+          roughness={equippedToolId === 'copper_can' ? 0.35 : 0.52}
+          metalness={equippedToolId === 'copper_can' ? 0.55 : 0.25}
+        />
       </mesh>
       <mesh position={[0, 0.13, 0]}>
         <cylinderGeometry args={[0.135, 0.135, 0.03, 8]} />
-        <meshStandardMaterial color="#c97a4b" roughness={0.45} metalness={0.45} />
+        <meshStandardMaterial color={tool.trimColor} roughness={0.4} metalness={0.5} />
       </mesh>
       <mesh position={[0.18, 0.05, 0]} rotation={[0, 0, -0.65]}>
         <cylinderGeometry args={[0.025, 0.04, 0.26, 6]} />
-        <meshStandardMaterial color="#c97a4b" roughness={0.45} metalness={0.45} />
+        <meshStandardMaterial color={tool.trimColor} roughness={0.42} metalness={0.48} />
       </mesh>
       <mesh position={[0.28, 0.13, 0]} rotation={[0, 0, -0.65]}>
-        <cylinderGeometry args={[0.05, 0.025, 0.04, 6]} />
-        <meshStandardMaterial color="#d89262" roughness={0.4} metalness={0.5} />
+        <cylinderGeometry
+          args={[equippedToolId === 'botanical_can' ? 0.068 : 0.05, 0.025, 0.045, 6]}
+        />
+        <meshStandardMaterial color={tool.accentColor} roughness={0.38} metalness={0.52} />
       </mesh>
       <mesh position={[-0.14, 0.04, 0]}>
         <boxGeometry args={[0.09, 0.18, 0.035]} />
-        <meshStandardMaterial color="#58805c" roughness={0.6} />
+        <meshStandardMaterial color={tool.handleColor} roughness={0.58} />
       </mesh>
+      {equippedToolId === 'botanical_can' && (
+        <mesh position={[0, 0.02, 0.145]}>
+          <boxGeometry args={[0.06, 0.06, 0.02]} />
+          <meshStandardMaterial color="#f2a4b8" roughness={0.6} />
+        </mesh>
+      )}
     </group>
   );
 }

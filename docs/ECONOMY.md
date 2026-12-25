@@ -37,3 +37,13 @@ El nivel ajusta la variedad y escala de encargos recurrentes y desbloquea capít
 - La progresión narrativa, Pétalos, XP, afinidad, pedidos y cartas se guardan de forma versionada en `petal-valley-progression-v2` (`version: 2`).
 - Los jugadores de Petal Valley 1.0 migran automáticamente conservando todas sus plantas, inventario, configuración gráfica y audio.
 - Ante JSON corrupto o almacenamiento no disponible, el sistema se recupera de forma segura sin perder el invernadero.
+
+
+## 4. Uso de Pétalos en el Mercado Botánico (Fase 7)
+
+Los Pétalos acumulados se utilizan para desbloqueos permanentes en el puesto de Amelia (`docs/MARKET.md`):
+- **Semillas**: `250` – `350` Pétalos (Peonía Rosa, Hortensia Azul).
+- **Herramientas**: `300` – `650` Pétalos (Regadera de Cobre, Regadera Botánica).
+- **Papelería**: `60` – `180` Pétalos (3 envoltorios exclusivos y 3 cintas de seda).
+
+La persistencia extiende `petal-valley-progression-v2` de forma retrocompatible conservando Pétalos, XP, nivel, afinidad, pedidos y cartas anteriores.

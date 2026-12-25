@@ -164,6 +164,12 @@ export function BouquetPreview({
       >
         {showWrap ? (
           <g key={`wrap-${wrapping}`} className="pv-wrap-anim">
+            <defs>
+              <clipPath id="pv-wrap-front-clip">
+                <polygon points="46,120 132,146 144,234 96,234" />
+                <polygon points="194,120 108,146 96,234 144,234" />
+              </clipPath>
+            </defs>
             {/* Left & right overlapping paper folds */}
             <polygon
               points="46,120 132,146 144,234 96,234"
@@ -179,6 +185,68 @@ export function BouquetPreview({
               strokeWidth="3"
               strokeLinejoin="round"
             />
+
+            {/* Pattern overlays for exclusive Botanical Market papers */}
+            {wrapObj.pattern === 'vintage_floral' && (
+              <g clipPath="url(#pv-wrap-front-clip)" opacity="0.72">
+                {[
+                  [78, 148, '#c9798d'],
+                  [156, 146, '#c9798d'],
+                  [102, 194, '#d98a6c'],
+                  [138, 206, '#c9798d'],
+                  [90, 170, '#789e6b'],
+                  [148, 174, '#789e6b'],
+                ].map(([cx, cy, col], i) => (
+                  <g key={i} transform={`translate(${cx}, ${cy})`}>
+                    <circle cx="-3" cy="0" r="3" fill={col} />
+                    <circle cx="3" cy="0" r="3" fill={col} />
+                    <circle cx="0" cy="-3" r="3" fill={col} />
+                    <circle cx="0" cy="3" r="3" fill={col} />
+                    <circle cx="0" cy="0" r="1.8" fill="#f7e29c" />
+                  </g>
+                ))}
+              </g>
+            )}
+
+            {wrapObj.pattern === 'celestial' && (
+              <g clipPath="url(#pv-wrap-front-clip)">
+                {[
+                  [76, 146, 1],
+                  [162, 144, 0.9],
+                  [96, 172, 0.75],
+                  [146, 170, 1.05],
+                  [112, 212, 0.85],
+                  [136, 204, 0.7],
+                ].map(([sx, sy, sc], i) => (
+                  <path
+                    key={i}
+                    d="M0,-6 L1.5,-1.5 L6,0 L1.5,1.5 L0,6 L-1.5,1.5 L-6,0 L-1.5,-1.5 Z"
+                    fill="#ffe599"
+                    opacity="0.88"
+                    transform={`translate(${sx}, ${sy}) scale(${sc})`}
+                  />
+                ))}
+                <circle cx="88" cy="196" r="1.5" fill="#d9e8ff" opacity="0.8" />
+                <circle cx="154" cy="190" r="1.5" fill="#d9e8ff" opacity="0.8" />
+                <circle cx="122" cy="158" r="1.6" fill="#ffe599" opacity="0.75" />
+              </g>
+            )}
+
+            {wrapObj.pattern === 'watercolor' && (
+              <g clipPath="url(#pv-wrap-front-clip)" opacity="0.58">
+                <ellipse cx="84" cy="156" rx="28" ry="18" fill="#f2c4d0" />
+                <ellipse cx="154" cy="162" rx="30" ry="20" fill="#b8d9c0" />
+                <ellipse cx="116" cy="208" rx="32" ry="18" fill="#c7dcf2" />
+                <path
+                  d="M78 166 Q94 152 108 164 M134 154 Q148 168 162 156"
+                  fill="none"
+                  stroke="#5d8752"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </g>
+            )}
+
             {/* Paper crease highlight */}
             <line
               x1="120"
@@ -187,7 +255,7 @@ export function BouquetPreview({
               y2="232"
               stroke="#ffffff"
               strokeWidth="2"
-              opacity="0.4"
+              opacity={wrapObj.pattern === 'celestial' ? '0.2' : '0.4'}
             />
 
             {/* Animated Satin Ribbon & Bow */}
@@ -261,6 +329,22 @@ export function BouquetPreview({
                 stroke="#4e311d"
                 strokeWidth="2.6"
               />
+              {/* Luminous silk sheen for exclusive Market silk ribbons */}
+              {ribbonObj.sheen && (
+                <g opacity="0.72">
+                  <line
+                    x1="98"
+                    y1="178"
+                    x2="142"
+                    y2="178"
+                    stroke={ribbonObj.sheen}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                  <ellipse cx="101" cy="178" rx="8" ry="3" fill={ribbonObj.sheen} />
+                  <ellipse cx="139" cy="178" rx="8" ry="3" fill={ribbonObj.sheen} />
+                </g>
+              )}
             </g>
           </g>
         ) : (

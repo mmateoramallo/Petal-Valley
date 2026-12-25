@@ -1,4 +1,7 @@
 import { useEffect } from 'react';
+import { getCharacterById } from '../../features/characters/characterCatalog.js';
+import { getResidentLocationHint } from '../../features/npcs/npcBehavior.js';
+import { getZoneConfig } from '../../features/world/zoneCatalog.js';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { useGardenStore } from '../../stores/useGardenStore.js';
 import { useProgressionStore } from '../../stores/useProgressionStore.js';
@@ -15,6 +18,9 @@ export function GameHUD() {
   const hovered = useGameStore((s) => s.hoveredInteractable);
   const notice = useGameStore((s) => s.interactionNotice);
   const clearNotice = useGameStore((s) => s.clearNotice);
+  const currentZone = useGameStore((s) => s.currentZone);
+  const zoneBanner = useGameStore((s) => s.zoneBanner);
+  const clearZoneBanner = useGameStore((s) => s.clearZoneBanner);
   const showControlsHelp = useGameStore((s) => s.showControlsHelp);
   const wateringCanOwned = useGameStore((s) => s.wateringCanOwned);
   const isWateringCanEquipped = useGameStore((s) => s.isWateringCanEquipped);
@@ -30,6 +36,7 @@ export function GameHUD() {
   const petals = useProgressionStore((s) => s.petals);
   const level = useProgressionStore((s) => s.level);
   const activeOrder = useProgressionStore((s) => s.activeOrder);
+  const pendingDelivery = useProgressionStore((s) => s.pendingDelivery);
   const hasBoardNotice = useProgressionStore((s) => s.hasBoardNotification());
 
   useEffect(() => {
@@ -40,7 +47,17 @@ export function GameHUD() {
     return () => clearTimeout(timer);
   }, [notice, clearNotice]);
 
+  useEffect(() => {
+    if (!zoneBanner) return undefined;
+    const timer = setTimeout(() => {
+      clearZoneBanner();
+    }, 2600);
+    return () => clearTimeout(timer);
+  }, [zoneBanner, clearZoneBanner]);
+
   if (gamePhase !== 'playing' || activeModal !== 'none') return null;
+
+  const zoneMeta = getZoneConfig(currentZone);
 
   return (
     <div className="pv-hud" aria-live="polite">
@@ -70,7 +87,7 @@ export function GameHUD() {
               <div className="pv-hud-top-row">
                 <div className="pv-location-pill">
                   <span>🌿</span>
-                  <span>Petal Valley · 🎒 {totalFlowers}</span>
+                  <span>{zoneMeta.name} · 🎒 {totalFlowers}</span>
                   <span className="pv-hud-sep">·</span>
                   <span title="Pétalos acumulados">🌸 {petals}</span>
                   <span className="pv-hud-sep">·</span>
@@ -92,6 +109,14 @@ export function GameHUD() {
                 >
                   ✉️
                 </button>
+                <button
+                  type="button"
+                  className="pv-hud-mini-btn"
+                  title="Mercado Botánico"
+                  onClick={() => openModal('market')}
+                >
+                  🏪
+                </button>
                 <QuickSoundButton compact />
               </div>
               {activeOrder && (
@@ -100,8 +125,12 @@ export function GameHUD() {
                   className="pv-active-order-pill"
                   onClick={() => openModal('orders')}
                 >
-                  <span>✉️</span>
-                  <span>Encargo: {activeOrder.title}</span>
+                  <span>{pendingDelivery ? '💐' : '✉️'}</span>
+                  <span>
+                    {pendingDelivery
+                      ? `Entregar a ${getCharacterById(pendingDelivery.characterId)?.name || 'Cliente'} · ${getResidentLocationHint(pendingDelivery.characterId)}`
+                      : `Encargo: ${activeOrder.title}`}
+                  </span>
                 </button>
               )}
               {wateringCanOwned && (
@@ -135,6 +164,13 @@ export function GameHUD() {
             </div>
           )}
         </>
+      )}
+
+      {zoneBanner && (
+        <div key={zoneBanner.timestamp} className="pv-zone-banner" role="status">
+          <strong>{zoneBanner.name}</strong>
+          {zoneBanner.subtitle && <span>{zoneBanner.subtitle}</span>}
+        </div>
       )}
 
       {notice && (

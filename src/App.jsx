@@ -1,10 +1,12 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AudioSettingsModal } from './components/ui/AudioSettingsModal.jsx';
+import { BotanicalMarketModal } from './components/ui/BotanicalMarketModal.jsx';
 import { BouquetModal } from './components/ui/BouquetModal.jsx';
 import { GameHUD } from './components/ui/GameHUD.jsx';
 import { InventoryModal } from './components/ui/InventoryModal.jsx';
 import { JournalModal } from './components/ui/JournalModal.jsx';
 import { MobileControls } from './components/ui/MobileControls.jsx';
+import { NpcDialogueModal } from './components/ui/NpcDialogueModal.jsx';
 import { OrderBoardModal } from './components/ui/OrderBoardModal.jsx';
 import { OrderCompletionModal } from './components/ui/OrderCompletionModal.jsx';
 import { PauseMenu } from './components/ui/PauseMenu.jsx';
@@ -13,6 +15,7 @@ import { extractGiftTokenFromHash } from './features/gifts/giftCodec.js';
 import { GiftView } from './pages/GiftView.jsx';
 import { useGameStore } from './stores/useGameStore.js';
 import { useGardenStore } from './stores/useGardenStore.js';
+import { useProgressionStore } from './stores/useProgressionStore.js';
 import { audioManager } from './utils/audioManager.js';
 import {
   exitPointerLockSafe,
@@ -32,7 +35,20 @@ const Greenhouse2DView = lazy(() =>
   }))
 );
 
+const NpcDebugGallery = import.meta.env.DEV
+  ? lazy(() =>
+      import('./pages/NpcDebugGallery.jsx').then((m) => ({
+        default: m.NpcDebugGallery,
+      }))
+    )
+  : null;
+
 export function App() {
+  const isDevNpcGallery =
+    import.meta.env.DEV &&
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('debug') === 'npcs';
+
   const canvasRef = useRef(null);
   const [giftToken, setGiftToken] = useState(() =>
     typeof window !== 'undefined' ? extractGiftTokenFromHash(window.location.hash) : null
@@ -43,12 +59,22 @@ export function App() {
   const isTouchMode = useGameStore((s) => s.isTouchMode);
   const reduceAnimations = useGameStore((s) => s.reduceAnimations);
   const lastActionEvent = useGameStore((s) => s.lastActionEvent);
+  const currentZone = useGameStore((s) => s.currentZone);
+  const isZoneTransitioning = useGameStore((s) => s.isZoneTransitioning);
   const enterGreenhouse = useGameStore((s) => s.enterGreenhouse);
   const resumeGame = useGameStore((s) => s.resumeGame);
   const setTabVisible = useGameStore((s) => s.setTabVisible);
   const handleWindowFocusLoss = useGameStore((s) => s.handleWindowFocusLoss);
   const recordPointerLockError = useGameStore((s) => s.recordPointerLockError);
   const tickGrowth = useGardenStore((s) => s.tickGrowth);
+  const ensureUnlockedSpeciesPlants = useGardenStore((s) => s.ensureUnlockedSpeciesPlants);
+  const unlockedSpecies = useProgressionStore((s) => s.unlockedSpecies);
+
+  useEffect(() => {
+    if (unlockedSpecies && unlockedSpecies.length > 0) {
+      ensureUnlockedSpeciesPlants(unlockedSpecies);
+    }
+  }, [ensureUnlockedSpeciesPlants, unlockedSpecies]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -118,6 +144,10 @@ export function App() {
   }, [handleWindowFocusLoss, setTabVisible]);
 
   useEffect(() => {
+    audioManager.setZoneAmbience(currentZone);
+  }, [currentZone]);
+
+  useEffect(() => {
     if (!lastActionEvent) return;
     audioManager.playSfx(lastActionEvent.type);
   }, [lastActionEvent]);
@@ -163,6 +193,18 @@ export function App() {
     setGiftToken(null);
   };
 
+  if (isDevNpcGallery && NpcDebugGallery) {
+    return (
+      <Suspense
+        fallback={
+          <div className="pv-loading-screen">Cargando galería de personajes...</div>
+        }
+      >
+        <NpcDebugGallery />
+      </Suspense>
+    );
+  }
+
   if (giftToken) {
     return <GiftView encodedToken={giftToken} onEnterPetalValley={handleLeaveGiftView} />;
   }
@@ -189,8 +231,12 @@ export function App() {
       <BouquetModal />
       <OrderBoardModal />
       <OrderCompletionModal />
+      <BotanicalMarketModal />
+      <NpcDialogueModal />
       <JournalModal />
       <AudioSettingsModal />
+
+      {isZoneTransitioning && <div className="pv-zone-fade-overlay" aria-hidden="true" />}
     </main>
   );
 }

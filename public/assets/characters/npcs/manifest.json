@@ -39,6 +39,11 @@
       "neutral": "./assets/characters/npcs/clara_neutral.svg",
       "happy": "./assets/characters/npcs/clara_happy.svg",
       "emotional": "./assets/characters/npcs/clara_emotional.svg"
+    },
+    "amelia": {
+      "neutral": "./assets/characters/npcs/amelia_neutral.svg",
+      "happy": "./assets/characters/npcs/amelia_happy.svg",
+      "emotional": "./assets/characters/npcs/amelia_emotional.svg"
     }
   }
 }

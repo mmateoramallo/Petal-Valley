@@ -1,11 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  BOTANICAL_MARKET_POSITION,
   FLOWER_SPECIES,
   GROWTH_STAGES,
   ORDER_BOARD_POSITION,
   PLANTER_BEDS_CONFIG,
   PLAYER_CONFIG,
+  UNLOCKABLE_POTS_CONFIG,
 } from '../../constants/gameConfig.js';
+import { getCharacterById } from '../../features/characters/characterCatalog.js';
+import {
+  createNpcRuntimeState,
+  GARDEN_NAV_EDGES,
+  GARDEN_NAV_NODES,
+  getActiveResidentsForZone,
+  getResidentLocationHint,
+  NPC_COLLISION_RADIUS,
+  stepNpcRuntime,
+} from '../../features/npcs/npcBehavior.js';
+import { getWateringTool } from '../../features/tools/toolCatalog.js';
+import { getPlantWorldPosition } from '../../features/tools/wateringToolLogic.js';
+import { getZoneConfig, resolveSafeZoneSpawn } from '../../features/world/zoneCatalog.js';
 import {
   getLoadedAsset2D,
   preloadAssets2D,
@@ -14,6 +29,10 @@ import {
   CHAR_ANIMATIONS,
   getCharacterFrame,
 } from '../../game2d/characterSpritesheet.js';
+import {
+  getResidentFrame2D,
+  RESIDENT_ANIMATIONS_2D,
+} from '../../game2d/residentSpritesheet.js';
 import {
   getFlowerSprite2D,
   getGrassTile2D,
@@ -25,9 +44,15 @@ import {
   findNearestInteractable2D,
   findTappedInteractable2D,
 } from '../../game2d/world2dInteractions.js';
+import {
+  renderBotanicalMarket2D,
+  renderCollectionGarden2D,
+  renderVillageGarden2D,
+} from '../../game2d/zoneRenderers2D.js';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { useGardenStore } from '../../stores/useGardenStore.js';
 import { useProgressionStore } from '../../stores/useProgressionStore.js';
+import { audioManager } from '../../utils/audioManager.js';
 import { clamp, resolvePlayerMovement } from '../../utils/collision.js';
 import { gameInput } from '../../utils/inputController.js';
 import { QuickSoundButton } from '../ui/QuickSoundButton.jsx';
@@ -72,6 +97,7 @@ export function Greenhouse2DView() {
   });
   const particlesRef = useRef([]);
   const cameraRef = useRef({ x: 0, z: 3 });
+  const residentsRef = useRef({});
 
   const [nearestTarget, setNearestTarget] = useState(null);
   const [knobOffset, setKnobOffset] = useState({ x: 0, y: 0 });
@@ -84,15 +110,32 @@ export function Greenhouse2DView() {
   const webglError = useGameStore((s) => s.webglError);
   const wateringCanOwned = useGameStore((s) => s.wateringCanOwned);
   const isWateringCanEquipped = useGameStore((s) => s.isWateringCanEquipped);
+  const currentZone = useGameStore((s) => s.currentZone);
+  const currentSpawnKey = useGameStore((s) => s.currentSpawnKey);
+  const zoneTransitionId = useGameStore((s) => s.zoneTransitionId);
 
   const pickUpWateringCan = useGameStore((s) => s.pickUpWateringCan);
   const putDownWateringCan = useGameStore((s) => s.putDownWateringCan);
   const toggleEquipWateringCan = useGameStore((s) => s.toggleEquipWateringCan);
   const openModal = useGameStore((s) => s.openModal);
+  const openNpcDialogue = useGameStore((s) => s.openNpcDialogue);
+  const transitionToZone = useGameStore((s) => s.transitionToZone);
   const pauseGame = useGameStore((s) => s.pauseGame);
   const showNotice = useGameStore((s) => s.showNotice);
   const retry3DMode = useGameStore((s) => s.retry3DMode);
   const emitActionEvent = useGameStore((s) => s.emitActionEvent);
+
+  // Sync 2D player position cleanly whenever zone or spawn changes
+  useEffect(() => {
+    const { spawn } = resolveSafeZoneSpawn(currentZone, currentSpawnKey);
+    playerRef.current.x = spawn.position[0];
+    playerRef.current.z = spawn.position[2];
+    playerRef.current.dir = spawn.dir2d || 'up';
+    playerRef.current.action = 'idle';
+    cameraRef.current.x = spawn.position[0];
+    cameraRef.current.z = spawn.position[2];
+    particlesRef.current = [];
+  }, [currentZone, currentSpawnKey, zoneTransitionId]);
 
   const inventory = useGardenStore((s) => s.inventory);
   const totalFlowers = Object.values(inventory).reduce((sum, n) => sum + n, 0);
@@ -100,6 +143,7 @@ export function Greenhouse2DView() {
   const petals = useProgressionStore((s) => s.petals);
   const level = useProgressionStore((s) => s.level);
   const activeOrder = useProgressionStore((s) => s.activeOrder);
+  const pendingDelivery = useProgressionStore((s) => s.pendingDelivery);
   const hasBoardNotice = useProgressionStore((s) => s.hasBoardNotification());
 
   const spawn2DParticles = (wx, wz, color, count = 12) => {
@@ -160,8 +204,80 @@ export function Greenhouse2DView() {
         return;
       }
 
-      if (target.type === 'door') {
-        showNotice('Puerta del Invernadero', 'El sendero de piedra lleva hacia los prados soleados de Petal Valley.');
+      if (target.type === 'market-sign-corner') {
+        showNotice(
+          'Mercado Botánico de Amelia',
+          'Amelia abrió su tienda independiente saliendo por la puerta sur, cruzando la plaza del Jardín del Valle.'
+        );
+        return;
+      }
+
+      if (target.type === 'exit-to-garden') {
+        audioManager.playSfx('doorTransition');
+        transitionToZone('village_garden', 'from_greenhouse');
+        return;
+      }
+
+      if (target.type === 'enter-greenhouse') {
+        audioManager.playSfx('doorTransition');
+        transitionToZone('greenhouse', 'from_garden');
+        return;
+      }
+
+      if (target.type === 'enter-market') {
+        audioManager.playSfx('shopBell');
+        transitionToZone('botanical_market', 'from_garden');
+        return;
+      }
+
+      if (target.type === 'exit-to-garden-from-market') {
+        audioManager.playSfx('doorTransition');
+        transitionToZone('village_garden', 'from_market');
+        return;
+      }
+
+      if (target.type === 'enter-collection') {
+        audioManager.playSfx('doorTransition');
+        transitionToZone('collection_garden', 'from_garden');
+        return;
+      }
+
+      if (target.type === 'exit-collection') {
+        audioManager.playSfx('doorTransition');
+        transitionToZone('village_garden', 'from_collection');
+        return;
+      }
+
+      if (target.type === 'locked-collection-pot') {
+        const info = FLOWER_SPECIES[target.species];
+        showNotice(
+          info?.name || 'Nueva especie',
+          `Adquiere sus semillas en el Mercado Botánico de Amelia para cultivar ${info?.shortName || 'esta variedad'} aquí.`,
+          target.species
+        );
+        return;
+      }
+
+      if (target.type === 'garden-signpost') {
+        showNotice(
+          'Plaza de Petal Valley',
+          '↖ Izquierda: Tu Invernadero · ↗ Derecha: Mercado Botánico de Amelia.'
+        );
+        return;
+      }
+
+      if (target.type === 'npc-amelia') {
+        openNpcDialogue('amelia');
+        return;
+      }
+
+      if (target.type === 'npc-resident' && target.characterId) {
+        openNpcDialogue(target.characterId);
+        return;
+      }
+
+      if (target.type === 'open-market' || target.type === 'botanical-market') {
+        openModal('market');
         return;
       }
 
@@ -199,17 +315,39 @@ export function Greenhouse2DView() {
             plant.species
           );
         } else {
-          const res = garden.waterPlant(plant.id, true);
+          const equippedToolId = useProgressionStore.getState().equippedToolId || 'basic_can';
+          const tool = getWateringTool(equippedToolId);
+          const res = garden.waterPlant(plant.id, true, Date.now(), equippedToolId);
           if (res.ok) {
             triggerActionAnim('water', 640);
-            spawn2DParticles(target.x, target.z, '#76c7f0', 14);
+            const dropCount = res.wateredCount > 1 ? 8 : 14;
+            for (const wid of res.wateredIds || [plant.id]) {
+              const pos = getPlantWorldPosition(wid);
+              spawn2DParticles(pos ? pos.x : target.x, pos ? pos.z : target.z, tool.particleColor, dropCount);
+            }
             emitActionEvent('water', plant.id);
-            showNotice(`Regaste ${info.shortName}`, 'La tierra húmeda brilla bajo el sol.', plant.species);
+            if (res.wateredCount > 1) {
+              showNotice(
+                `Regaste ${res.wateredCount} plantas`,
+                `Tu ${tool.name} hidrató ${info.shortName} y ${res.wateredCount - 1} planta(s) cercana(s).`,
+                plant.species
+              );
+            } else {
+              showNotice(`Regaste ${info.shortName}`, 'La tierra húmeda brilla bajo el sol.', plant.species);
+            }
           }
         }
       }
     },
-    [emitActionEvent, openModal, pickUpWateringCan, putDownWateringCan, showNotice]
+    [
+      emitActionEvent,
+      openModal,
+      openNpcDialogue,
+      pickUpWateringCan,
+      putDownWateringCan,
+      showNotice,
+      transitionToZone,
+    ]
   );
 
   useEffect(() => {
@@ -266,7 +404,8 @@ export function Greenhouse2DView() {
           {
             wateringCanOwned: st.wateringCanOwned,
             isWateringCanEquipped: st.isWateringCanEquipped,
-          }
+          },
+          st.currentZone
         );
         executeInteractWith(current);
         return;
@@ -343,12 +482,20 @@ export function Greenhouse2DView() {
         gState.gamePhase === 'playing' &&
         gState.activeModal === 'none'
       ) {
+        const zoneCfg = getZoneConfig(gState.currentZone);
         const { x: mx, z: mz, sprint } = gameInput.getMovementVector();
         if (mx !== 0 || mz !== 0) {
           const speed = sprint ? PLAYER_CONFIG.sprintSpeed : PLAYER_CONFIG.walkSpeed;
           const dx = mx * speed * dt;
           const dz = -mz * speed * dt;
-          const resolved = resolvePlayerMovement(player, dx, dz);
+          const resolved = resolvePlayerMovement(
+            player,
+            dx,
+            dz,
+            PLAYER_CONFIG.radius,
+            zoneCfg.colliders,
+            zoneCfg.bounds
+          );
           player.x = resolved.x;
           player.z = resolved.z;
           player.action = 'walk';
@@ -374,16 +521,68 @@ export function Greenhouse2DView() {
         }))
         .filter((p) => p.life > 0);
 
-      const nearest = findNearestInteractable2D(player, garden.plants, {
-        wateringCanOwned: gState.wateringCanOwned,
-        isWateringCanEquipped: gState.isWateringCanEquipped,
-      });
+      const zoneCfg = getZoneConfig(gState.currentZone);
+      const progState = useProgressionStore.getState();
+
+      // Step wandering valley residents when in village_garden
+      const dynamicResidents = [];
+      if (gState.currentZone === 'village_garden') {
+        const activeEntries = getActiveResidentsForZone(
+          'village_garden',
+          progState.activeOrder,
+          progState.pendingDelivery
+        );
+        for (const entry of activeEntries) {
+          const id = entry.id;
+          if (!residentsRef.current[id]) {
+            residentsRef.current[id] = createNpcRuntimeState(id);
+          }
+          const isTalking = gState.activeModal === 'npc-dialogue' && gState.activeNpcId === id;
+          const otherNpcs = Object.values(residentsRef.current).filter((r) => r && r.id !== id);
+          const st = stepNpcRuntime(residentsRef.current[id], dt, {
+            paused: isTalking || gState.gamePhase !== 'playing' || gState.activeModal !== 'none',
+            speed: entry.appearance?.walkSpeed || 0.95,
+            playerPos: { x: player.x, z: player.z },
+            otherNpcs,
+          });
+          residentsRef.current[id] = st;
+
+          const char = getCharacterById(id);
+          const isPending = progState.pendingDelivery?.characterId === id;
+          dynamicResidents.push({
+            id: `npc-${id}`,
+            characterId: id,
+            type: 'npc-resident',
+            x: st.x,
+            z: st.z,
+            radius: 1.9,
+            prompt: isPending
+              ? `Entregar ramo a ${char?.name || id}`
+              : `Hablar con ${char?.name || id}`,
+            subtitle: char?.epithet || 'Habitante del valle',
+            runtime: st,
+            isPending,
+            name: char?.name || id,
+          });
+        }
+      }
+
+      const nearest = findNearestInteractable2D(
+        player,
+        garden.plants,
+        {
+          wateringCanOwned: gState.wateringCanOwned,
+          isWateringCanEquipped: gState.isWateringCanEquipped,
+        },
+        gState.currentZone,
+        dynamicResidents
+      );
       setNearestTarget((prev) =>
         prev?.id === nearest?.id && prev?.prompt === nearest?.prompt ? prev : nearest
       );
 
-      const targetCamX = clamp(player.x, -4.6, 4.6);
-      const targetCamZ = clamp(player.z, -6.4, 6.4);
+      const targetCamX = clamp(player.x, -zoneCfg.cameraClamp.x, zoneCfg.cameraClamp.x);
+      const targetCamZ = clamp(player.z, -zoneCfg.cameraClamp.z, zoneCfg.cameraClamp.z);
       cameraRef.current.x += (targetCamX - cameraRef.current.x) * 0.14;
       cameraRef.current.z += (targetCamZ - cameraRef.current.z) * 0.14;
 
@@ -393,6 +592,196 @@ export function Greenhouse2DView() {
 
       const toScreenX = (wx) => Math.round(w / 2 + (wx - cameraRef.current.x) * PPM);
       const toScreenY = (wz) => Math.round(h / 2 + (wz - cameraRef.current.z) * PPM);
+
+      if (gState.currentZone !== 'greenhouse') {
+        const zoneDrawables =
+          gState.currentZone === 'village_garden'
+            ? renderVillageGarden2D({
+                ctx,
+                w,
+                h,
+                PPM,
+                tSec,
+                toScreenX,
+                toScreenY,
+                grassPattern,
+                reduceAnimations: gState.reduceAnimations,
+              })
+            : gState.currentZone === 'collection_garden'
+            ? renderCollectionGarden2D({
+                ctx,
+                w,
+                h,
+                PPM,
+                tSec,
+                toScreenX,
+                toScreenY,
+                grassPattern,
+                plants: garden.plants,
+                reduceAnimations: gState.reduceAnimations,
+              })
+            : renderBotanicalMarket2D({
+                ctx,
+                w,
+                h,
+                PPM,
+                tSec,
+                toScreenX,
+                toScreenY,
+                woodPattern,
+                grassPattern,
+                player,
+                activeNpcId: gState.activeNpcId,
+                activeModal: gState.activeModal,
+                lastActionEvent: gState.lastActionEvent,
+                reduceAnimations: gState.reduceAnimations,
+              });
+
+        // Add wandering valley residents depth-sorted
+        if (gState.currentZone === 'village_garden') {
+          for (const npc of dynamicResidents) {
+            const st = npc.runtime;
+            zoneDrawables.push({
+              sortZ: st.z,
+              draw: () => {
+                const nx = toScreenX(st.x);
+                const ny = toScreenY(st.z);
+                const isTalking =
+                  gState.activeModal === 'npc-dialogue' && gState.activeNpcId === npc.characterId;
+                const distToPlayer = Math.hypot(player.x - st.x, player.z - st.z);
+                const animName = isTalking
+                  ? 'talk'
+                  : st.state === 'walk' && (st.speedNow || 0) > 0.05
+                  ? 'walk'
+                  : distToPlayer < 2.2
+                  ? 'greet'
+                  : st.activityId && st.activityId !== 'idle'
+                  ? 'activity'
+                  : 'idle';
+                const animMeta = RESIDENT_ANIMATIONS_2D[animName] || RESIDENT_ANIMATIONS_2D.idle;
+                const frameIdx = Math.floor(tSec * animMeta.fps);
+                const sprite = getResidentFrame2D(
+                  npc.characterId,
+                  st.dir2d || 'down',
+                  animName,
+                  frameIdx
+                );
+                // Ground shadow
+                ctx.fillStyle = 'rgba(28, 38, 22, 0.28)';
+                ctx.beginPath();
+                ctx.ellipse(nx, ny + 4, 15, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.drawImage(sprite, Math.round(nx - 26), Math.round(ny - 64), 52, 72);
+
+                // Subtle floating bouquet marker when carrying a prepared bouquet for this resident
+                if (npc.isPending) {
+                  const bob = Math.round(Math.sin(tSec * 4) * 3);
+                  ctx.fillStyle = 'rgba(255, 248, 232, 0.92)';
+                  ctx.fillRect(nx - 12, ny - 86 + bob, 24, 18);
+                  ctx.strokeStyle = '#c27a52';
+                  ctx.lineWidth = 1.5;
+                  ctx.strokeRect(nx - 12, ny - 86 + bob, 24, 18);
+                  ctx.font = '12px sans-serif';
+                  ctx.textAlign = 'center';
+                  ctx.fillText('💐', nx, ny - 73 + bob);
+                }
+              },
+            });
+          }
+        }
+
+        const hasHeldBouquet = Boolean(progState.pendingDelivery);
+
+        zoneDrawables.push({
+          sortZ: player.z,
+          draw: () => {
+            const px = toScreenX(player.x);
+            const py = toScreenY(player.z);
+            const animCfg = CHAR_ANIMATIONS[player.action] || CHAR_ANIMATIONS.idle;
+            const frameIdx = Math.floor(player.animTime * animCfg.fps);
+            const canEquipHere =
+              gState.currentZone === 'greenhouse' || gState.currentZone === 'collection_garden';
+            const sprite = getCharacterFrame(
+              player.dir,
+              player.action,
+              frameIdx,
+              canEquipHere && gState.isWateringCanEquipped,
+              player.showcaseSpecies
+            );
+            ctx.drawImage(sprite, Math.round(px - 30), Math.round(py - 68), 60, 82);
+            if (hasHeldBouquet) {
+              const bx = player.dir === 'left' ? px - 18 : px + 10;
+              const by = py - 24;
+              ctx.fillStyle = '#e7c79e';
+              ctx.fillRect(bx - 5, by, 10, 11);
+              ctx.fillStyle = '#5a8e46';
+              ctx.fillRect(bx - 6, by - 4, 12, 5);
+              ctx.fillStyle = '#e56f85';
+              ctx.fillRect(bx - 5, by - 7, 4, 4);
+              ctx.fillStyle = '#f2c14e';
+              ctx.fillRect(bx, by - 8, 4, 4);
+              ctx.fillStyle = '#b48ce2';
+              ctx.fillRect(bx + 3, by - 6, 3, 4);
+            }
+          },
+        });
+
+        zoneDrawables.sort((a, b) => a.sortZ - b.sortZ);
+        zoneDrawables.forEach((d) => d.draw());
+
+        if (nearest) {
+          const tx = toScreenX(nearest.x);
+          const ty = toScreenY(nearest.z);
+          ctx.strokeStyle = 'rgba(255, 232, 128, 0.85)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(tx, ty + 4, 24, 12, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        if (gState.currentZone === 'village_garden' && !gState.reduceAnimations) {
+          INITIAL_BUTTERFLIES.forEach((b) => {
+            const bx = toScreenX(b.baseX * 0.75 + Math.sin(tSec * 0.8 + b.phase) * 1.4);
+            const by = toScreenY(b.baseZ * 0.6 + Math.cos(tSec * 0.7 + b.phase) * 1.1);
+            const flap = Math.sin(tSec * 12 + b.phase) > 0 ? 5 : 2;
+            ctx.fillStyle = b.color;
+            ctx.fillRect(bx - flap - 1, by - 3, flap, 5);
+            ctx.fillRect(bx + 1, by - 3, flap, 5);
+            ctx.fillStyle = '#4e311d';
+            ctx.fillRect(bx, by - 2, 1, 4);
+          });
+        }
+
+        if (gState.currentZone === 'village_garden' && gState.showDiagnostics) {
+          ctx.strokeStyle = 'rgba(122, 229, 130, 0.7)';
+          ctx.lineWidth = 2;
+          for (const [fromId, neighbors] of Object.entries(GARDEN_NAV_EDGES)) {
+            const a = GARDEN_NAV_NODES[fromId];
+            if (!a) continue;
+            for (const toId of neighbors) {
+              const b = GARDEN_NAV_NODES[toId];
+              if (!b) continue;
+              ctx.beginPath();
+              ctx.moveTo(toScreenX(a.x), toScreenY(a.z));
+              ctx.lineTo(toScreenX(b.x), toScreenY(b.z));
+              ctx.stroke();
+            }
+          }
+          for (const npc of dynamicResidents) {
+            ctx.strokeStyle = '#4de398';
+            ctx.beginPath();
+            ctx.arc(
+              toScreenX(npc.x),
+              toScreenY(npc.z),
+              NPC_COLLISION_RADIUS * PPM,
+              0,
+              Math.PI * 2
+            );
+            ctx.stroke();
+          }
+        }
+        return;
+      }
 
       // 1. Calm Botanical Meadow Lawn
       ctx.save();
@@ -568,6 +957,7 @@ export function Greenhouse2DView() {
       const workbenchImg = getLoadedAsset2D('workbench');
       const stationImg = getLoadedAsset2D('wateringStation');
       const orderBoardImg = getLoadedAsset2D('orderBoard');
+      const marketImg = getLoadedAsset2D('botanicalMarket');
 
       OUTDOOR_TREES.forEach(([tx, tz]) => {
         drawables.push({
@@ -692,7 +1082,8 @@ export function Greenhouse2DView() {
           }
 
           if (!gState.wateringCanOwned) {
-            ctx.drawImage(getWateringCanSprite2D(), wx - 20, wy - 44, 40, 40);
+            const toolId = useProgressionStore.getState().equippedToolId || 'basic_can';
+            ctx.drawImage(getWateringCanSprite2D(toolId), wx - 20, wy - 44, 40, 40);
             // Gentle bobbing callout arrow so players spot the watering can right away
             const bob = gState.reduceAnimations ? 0 : Math.sin(tSec * 3.2) * 3;
             ctx.fillStyle = '#fbf4e4';
@@ -762,6 +1153,83 @@ export function Greenhouse2DView() {
         },
       });
 
+      // Decorative Signpost Corner pointing to Amelia's independent Botanical Market at (+2.95, -4.7)
+      drawables.push({
+        sortZ: -4.45,
+        draw: () => {
+          const mx = toScreenX(BOTANICAL_MARKET_POSITION[0]);
+          const my = toScreenY(BOTANICAL_MARKET_POSITION[2]);
+          ctx.fillStyle = 'rgba(32, 20, 10, 0.2)';
+          ctx.fillRect(mx - 18, my + 2, 36, 7);
+          ctx.fillStyle = '#6b4428';
+          ctx.fillRect(mx - 3, my - 40, 6, 42);
+          ctx.fillStyle = '#cfa06b';
+          ctx.fillRect(mx - 20, my - 36, 40, 13);
+          ctx.fillStyle = '#fbf3e4';
+          ctx.fillRect(mx - 17, my - 33, 34, 7);
+          ctx.fillStyle = '#5d8752';
+          ctx.fillRect(mx - 13, my - 31, 26, 3);
+          // Small accent terracotta pots
+          ctx.fillStyle = '#c46a47';
+          ctx.fillRect(mx - 17, my - 8, 10, 10);
+          ctx.fillRect(mx + 8, my - 6, 9, 8);
+          ctx.fillStyle = '#9b72cf';
+          ctx.fillRect(mx - 15, my - 15, 6, 7);
+          ctx.fillStyle = '#fff8ee';
+          ctx.fillRect(mx + 10, my - 11, 5, 5);
+        },
+      });
+
+      // Unlockable Ceramic Flower Pots near sunny entrance (Peony & Hydrangea)
+      const unlockedSpecies = useProgressionStore.getState().unlockedSpecies || [];
+      UNLOCKABLE_POTS_CONFIG.forEach((pot, pIdx) => {
+        if (!unlockedSpecies.includes(pot.species)) return;
+        const plant = garden.plants[pot.id];
+        if (!plant) return;
+
+        const wx = pot.position[0];
+        const wz = pot.position[2];
+        drawables.push({
+          sortZ: wz + 0.35,
+          draw: () => {
+            const fx = toScreenX(wx);
+            const fy = toScreenY(wz);
+            // Soft pot shadow
+            ctx.fillStyle = 'rgba(32, 20, 10, 0.24)';
+            ctx.beginPath();
+            ctx.ellipse(fx, fy + 6, 17, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Glazed ceramic pot body & pastel rim
+            ctx.fillStyle = '#b86342';
+            ctx.fillRect(fx - 12, fy - 12, 24, 18);
+            ctx.fillStyle = pot.species === 'peony' ? '#e8b4c2' : '#9eb8de';
+            ctx.fillRect(fx - 14, fy - 15, 28, 5);
+            ctx.fillStyle = '#4a3121';
+            ctx.fillRect(fx - 10, fy - 13, 20, 3);
+
+            if (plant.isWatered && plant.stage !== 'mature') {
+              ctx.fillStyle = 'rgba(66, 133, 168, 0.55)';
+              ctx.beginPath();
+              ctx.ellipse(fx, fy - 10, 12, 5, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            if (plant.stage === 'mature') {
+              ctx.fillStyle = 'rgba(247, 212, 104, 0.48)';
+              ctx.beginPath();
+              ctx.ellipse(fx, fy - 10, 14, 6, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            const swayX =
+              !gState.reduceAnimations && plant.stage !== 'sprout'
+                ? Math.sin(tSec * 1.8 + wx * 2 + pIdx) * 1.4
+                : 0;
+            const sprite = getFlowerSprite2D(plant.species, plant.stage);
+            ctx.drawImage(sprite, Math.round(fx - 22 + swayX), fy - 56, 44, 54);
+          },
+        });
+      });
+
       // Detailed 32x44 Multi-Frame Gardener Character
       drawables.push({
         sortZ: player.z,
@@ -778,6 +1246,20 @@ export function Greenhouse2DView() {
             player.showcaseSpecies
           );
           ctx.drawImage(sprite, px - 30, py - 68, 60, 82);
+          if (progState.pendingDelivery && !gState.isWateringCanEquipped) {
+            const bx = player.dir === 'left' ? px - 18 : px + 10;
+            const by = py - 24;
+            ctx.fillStyle = '#e7c79e';
+            ctx.fillRect(bx - 5, by, 10, 11);
+            ctx.fillStyle = '#5a8e46';
+            ctx.fillRect(bx - 6, by - 4, 12, 5);
+            ctx.fillStyle = '#e56f85';
+            ctx.fillRect(bx - 5, by - 7, 4, 4);
+            ctx.fillStyle = '#f2c14e';
+            ctx.fillRect(bx, by - 8, 4, 4);
+            ctx.fillStyle = '#b48ce2';
+            ctx.fillRect(bx + 3, by - 6, 3, 4);
+          }
         },
       });
 
@@ -846,6 +1328,35 @@ export function Greenhouse2DView() {
       const worldX = cameraRef.current.x + (clickX - canvas.width / 2) / PPM;
       const worldZ = cameraRef.current.z + (clickY - canvas.height / 2) / PPM;
 
+      const progState = useProgressionStore.getState();
+      const dynamicResidents = [];
+      if (gState.currentZone === 'village_garden') {
+        const activeEntries = getActiveResidentsForZone(
+          'village_garden',
+          progState.activeOrder,
+          progState.pendingDelivery
+        );
+        for (const entry of activeEntries) {
+          const id = entry.id;
+          const st = residentsRef.current[id];
+          if (!st) continue;
+          const char = getCharacterById(id);
+          const isPending = progState.pendingDelivery?.characterId === id;
+          dynamicResidents.push({
+            id: `npc-${id}`,
+            characterId: id,
+            type: 'npc-resident',
+            x: st.x,
+            z: st.z,
+            radius: 1.9,
+            prompt: isPending
+              ? `Entregar ramo a ${char?.name || id}`
+              : `Hablar con ${char?.name || id}`,
+            subtitle: char?.epithet || 'Habitante del valle',
+          });
+        }
+      }
+
       const tapped = findTappedInteractable2D(
         { x: worldX, z: worldZ },
         playerRef.current,
@@ -853,7 +1364,9 @@ export function Greenhouse2DView() {
         {
           wateringCanOwned: gState.wateringCanOwned,
           isWateringCanEquipped: gState.isWateringCanEquipped,
-        }
+        },
+        gState.currentZone,
+        dynamicResidents
       );
       if (tapped) {
         executeInteractWith(tapped);
@@ -912,7 +1425,7 @@ export function Greenhouse2DView() {
           <div className="pv-hud-topleft" style={{ pointerEvents: 'auto' }}>
             <div className="pv-location-pill">
               <span>🌿</span>
-              <span>Petal Valley · 🎒 {totalFlowers}</span>
+              <span>{getZoneConfig(currentZone).name} · 🎒 {totalFlowers}</span>
               <span className="pv-hud-sep">·</span>
               <span title="Pétalos acumulados">🌸 {petals}</span>
               <span className="pv-hud-sep">·</span>
@@ -924,8 +1437,12 @@ export function Greenhouse2DView() {
                 className="pv-active-order-pill"
                 onClick={() => openModal('orders')}
               >
-                <span>✉️</span>
-                <span>Encargo: {activeOrder.title}</span>
+                <span>{pendingDelivery ? '💐' : '✉️'}</span>
+                <span>
+                  {pendingDelivery
+                    ? `Entregar a ${getCharacterById(pendingDelivery.characterId)?.name || 'Cliente'} · ${getResidentLocationHint(pendingDelivery.characterId)}`
+                    : `Encargo: ${activeOrder.title}`}
+                </span>
               </button>
             )}
             {wateringCanOwned && (
@@ -961,6 +1478,13 @@ export function Greenhouse2DView() {
               onClick={() => openModal('orders')}
             >
               ✉️ {hasBoardNotice ? 'Cartas •' : 'Cartas'}
+            </button>
+            <button
+              type="button"
+              className="pv-mobile-pill-btn"
+              onClick={() => openModal('market')}
+            >
+              🏪 Mercado
             </button>
             <button
               type="button"

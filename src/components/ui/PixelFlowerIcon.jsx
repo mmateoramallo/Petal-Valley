@@ -118,6 +118,110 @@ export function PixelFlowerIcon({ species = 'rose', size = 40, stage = 'mature' 
           <rect x="11" y="4" width="2" height="2" fill="#f2c14e" />
         </>
       )}
+
+      {stage !== 'sprout' && species === 'peony' && (
+        <>
+          <rect x="5" y="4" width="14" height="9" fill="#cf6f8a" />
+          <rect x="6" y="3" width="12" height="9" fill="#e88ba5" />
+          <rect x="7" y="4" width="10" height="7" fill="#f5b3c4" />
+          <rect x="9" y="5" width="6" height="4" fill="#ffd9e4" />
+          <rect x="11" y="6" width="2" height="2" fill="#fff0c2" />
+        </>
+      )}
+
+      {stage !== 'sprout' && species === 'hydrangea' && (
+        <>
+          <rect x="5" y="4" width="14" height="9" fill="#5d84c4" />
+          <rect x="6" y="3" width="12" height="9" fill="#7da8e3" />
+          <rect x="6" y="5" width="3" height="3" fill="#a9cdf7" />
+          <rect x="11" y="3" width="3" height="3" fill="#b5a8eb" />
+          <rect x="15" y="6" width="3" height="3" fill="#a9cdf7" />
+          <rect x="9" y="8" width="3" height="3" fill="#c7bbf5" />
+          <rect x="13" y="8" width="3" height="3" fill="#9bc2f5" />
+          <rect x="11" y="6" width="2" height="2" fill="#edf4ff" />
+        </>
+      )}
+
+      {stage !== 'sprout' && species === 'cosmos' && (
+        <>
+          <rect x="9" y="2" width="6" height="4" fill="#f08ca8" />
+          <rect x="9" y="10" width="6" height="4" fill="#f08ca8" />
+          <rect x="5" y="5" width="4" height="6" fill="#f5a6bc" />
+          <rect x="15" y="5" width="4" height="6" fill="#f5a6bc" />
+          <rect x="10" y="6" width="4" height="4" fill="#ffe066" />
+        </>
+      )}
+
+      {stage !== 'sprout' && species === 'gypsophila' && (
+        <>
+          <rect x="7" y="5" width="2" height="2" fill="#ffffff" />
+          <rect x="11" y="3" width="2" height="2" fill="#ffffff" />
+          <rect x="15" y="5" width="2" height="2" fill="#ffffff" />
+          <rect x="9" y="8" width="2" height="2" fill="#f2ecd8" />
+          <rect x="14" y="8" width="2" height="2" fill="#ffffff" />
+          <rect x="11" y="11" width="2" height="2" fill="#ffffff" />
+        </>
+      )}
+
+      {stage !== 'sprout' && species === 'iris' && (
+        <>
+          <rect x="9" y="2" width="6" height="6" fill="#8b68d4" />
+          <rect x="6" y="7" width="5" height="6" fill="#5c3ba3" />
+          <rect x="13" y="7" width="5" height="6" fill="#5c3ba3" />
+          <rect x="8" y="8" width="2" height="2" fill="#f2c64b" />
+          <rect x="14" y="8" width="2" height="2" fill="#f2c64b" />
+        </>
+      )}
+
+      {stage !== 'sprout' && species === 'dahlia' && (
+        <>
+          <rect x="6" y="4" width="12" height="9" fill="#eb6c54" />
+          <rect x="7" y="3" width="10" height="10" fill="#f5927d" />
+          <rect x="9" y="5" width="6" height="6" fill="#ffbfa8" />
+          <rect x="11" y="7" width="2" height="2" fill="#ffe49e" />
+        </>
+      )}
+
+      {stage !== 'sprout' && species === 'orchid' && (
+        <>
+          <rect x="6" y="5" width="12" height="5" fill="#b06bd4" />
+          <rect x="9" y="2" width="6" height="5" fill="#c98be8" />
+          <rect x="8" y="8" width="8" height="5" fill="#8d4ab3" />
+          <rect x="10" y="7" width="4" height="3" fill="#f7d4e8" />
+          <rect x="11" y="8" width="2" height="2" fill="#ffe082" />
+        </>
+      )}
+
+      {stage !== 'sprout' && species === 'forget_me_not' && (
+        <>
+          <rect x="6" y="4" width="4" height="4" fill="#6ea8e8" />
+          <rect x="7" y="5" width="2" height="2" fill="#ffe27a" />
+          <rect x="13" y="4" width="4" height="4" fill="#6ea8e8" />
+          <rect x="14" y="5" width="2" height="2" fill="#ffe27a" />
+          <rect x="10" y="9" width="4" height="4" fill="#8bc0f7" />
+          <rect x="11" y="10" width="2" height="2" fill="#ffe27a" />
+        </>
+      )}
+
+      {stage !== 'sprout' && species === 'midnight_rose' && (
+        <>
+          <rect x="7" y="4" width="10" height="9" fill="#2b132b" />
+          <rect x="8" y="3" width="8" height="8" fill="#4a2348" />
+          <rect x="9" y="5" width="6" height="5" fill="#6e2b52" />
+          <rect x="10" y="6" width="4" height="3" fill="#a63a5b" />
+        </>
+      )}
+
+      {stage !== 'sprout' && species === 'cherry_blossom' && (
+        <>
+          <rect x="11" y="9" width="2" height="10" fill="#6b442b" />
+          <rect x="5" y="4" width="6" height="5" fill="#f7bfd0" />
+          <rect x="13" y="3" width="6" height="5" fill="#f7bfd0" />
+          <rect x="9" y="6" width="6" height="5" fill="#ffd9e6" />
+          <rect x="7" y="5" width="2" height="2" fill="#fff5f8" />
+          <rect x="15" y="4" width="2" height="2" fill="#fff5f8" />
+        </>
+      )}
     </svg>
   );
 }

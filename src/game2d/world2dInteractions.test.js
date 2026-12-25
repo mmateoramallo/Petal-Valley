@@ -105,6 +105,25 @@ describe('world2dInteractions (Phase 4.1)', () => {
     expect(tapped?.type).toBe('order-board');
   });
 
+  it('finds and taps the market directional signpost at (2.95, -4.7) and exit door to garden', () => {
+    const plants = createInitialPlants();
+    const walked = resolvePlayerMovement({ x: 2.95, z: -3.2 }, 0, -0.7);
+    const target = findNearestInteractable2D(
+      { x: walked.x, z: walked.z, dir: 'up' },
+      plants,
+      {}
+    );
+    expect(target?.type).toBe('market-sign-corner');
+
+    const door = findNearestInteractable2D(
+      { x: 0, z: 6.4, dir: 'down' },
+      plants,
+      {}
+    );
+    expect(door?.type).toBe('exit-to-garden');
+    expect(door?.prompt).toContain('Salir al jardín');
+  });
+
   it('returns null when far from any interactable', () => {
     const plants = createInitialPlants();
     const target = findNearestInteractable2D(

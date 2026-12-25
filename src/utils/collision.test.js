@@ -50,4 +50,13 @@ describe('collision utilities', () => {
     const corridor = resolvePlayerMovement({ x: -1.8, z: -4.0 }, 0, -0.7);
     expect(corridor.z).toBeCloseTo(-4.7, 3);
   });
+
+  it('prevents walking through the Botanical Market while keeping corridor to workbench open', () => {
+    const start = { x: 2.95, z: -3.6 };
+    const next = resolvePlayerMovement(start, 0, -0.7);
+    expect(next.z).toBeGreaterThanOrEqual(-4.35 + PLAYER_CONFIG.radius - 0.001);
+
+    const corridor = resolvePlayerMovement({ x: 1.8, z: -4.0 }, 0, -0.7);
+    expect(corridor.z).toBeCloseTo(-4.7, 3);
+  });
 });

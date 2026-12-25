@@ -1,16 +1,25 @@
 import {
+  FLOWER_SPECIES,
+  RIBBON_OPTIONS,
+  WRAPPING_OPTIONS,
+} from '../../constants/gameConfig.js';
+import {
   createInitialAffinityMap,
   sanitizeAffinityPoints,
 } from '../characters/characterAffinity.js';
 import { CHARACTER_CATALOG, CHARACTER_IDS } from '../characters/characterCatalog.js';
 import { getChapterById } from '../narrative/narrativeEngine.js';
 import { replenishAvailableOrders } from '../orders/orderGenerator.js';
+import { WATERING_TOOLS } from '../tools/toolCatalog.js';
+import { resolveSafeZoneSpawn } from '../world/zoneCatalog.js';
 import { sanitizePetals } from './economy.js';
 import { getLevelProgress, sanitizeXp } from './levelSystem.js';
 import {
   PROGRESSION_SAVE_VERSION,
   PROGRESSION_STORAGE_KEY,
 } from './progressionConfig.js';
+
+export { PROGRESSION_SAVE_VERSION, PROGRESSION_STORAGE_KEY };
 
 function getStorage(customStorage) {
   if (customStorage) return customStorage;
@@ -44,6 +53,18 @@ export function createInitialProgressionState() {
     readLetterIds: [],
     hasSeenWelcomeLetter: false,
     seedCounter: nextSeedCounter,
+    // Phase 7: Botanical Market unlocks
+    unlockedSpecies: [],
+    unlockedTools: ['basic_can'],
+    equippedToolId: 'basic_can',
+    unlockedWrappings: [],
+    unlockedRibbons: [],
+    purchaseHistory: [],
+    hasVisitedMarket: false,
+    // Phase 8: Multi-zone persistence & pending physical bouquet delivery
+    currentZone: 'greenhouse',
+    currentSpawnKey: 'default',
+    pendingDelivery: null,
   };
 }
 
@@ -151,12 +172,47 @@ export function validateProgressionData(raw) {
       ? Math.floor(raw.seedCounter)
       : 1;
 
+  const unlockedSpecies = Array.isArray(raw.unlockedSpecies)
+    ? [...new Set(raw.unlockedSpecies.filter((id) => Boolean(FLOWER_SPECIES[id]?.unlockable)))]
+    : [];
+
+  const unlockedTools = Array.isArray(raw.unlockedTools)
+    ? [
+        ...new Set([
+          'basic_can',
+          ...raw.unlockedTools.filter((id) => Boolean(WATERING_TOOLS[id])),
+        ]),
+      ]
+    : ['basic_can'];
+
+  const equippedToolId =
+    typeof raw.equippedToolId === 'string' && unlockedTools.includes(raw.equippedToolId)
+      ? raw.equippedToolId
+      : 'basic_can';
+
+  const validWrapIds = new Set(WRAPPING_OPTIONS.filter((w) => w.unlockable).map((w) => w.id));
+  const unlockedWrappings = Array.isArray(raw.unlockedWrappings)
+    ? [...new Set(raw.unlockedWrappings.filter((id) => validWrapIds.has(id)))]
+    : [];
+
+  const validRibbonIds = new Set(RIBBON_OPTIONS.filter((r) => r.unlockable).map((r) => r.id));
+  const unlockedRibbons = Array.isArray(raw.unlockedRibbons)
+    ? [...new Set(raw.unlockedRibbons.filter((id) => validRibbonIds.has(id)))]
+    : [];
+
+  const purchaseHistory = Array.isArray(raw.purchaseHistory)
+    ? raw.purchaseHistory
+        .filter((p) => p && typeof p === 'object' && typeof p.productId === 'string')
+        .slice(-100)
+    : [];
+
   const replenished = replenishAvailableOrders({
     existingOrders: sanitizedAvailable,
     activeOrder,
     completedChapterIds,
     playerLevel: levelInfo.level,
     seedCounter,
+    unlockedSpecies,
   });
 
   const completedOrders = Array.isArray(raw.completedOrders)
@@ -175,6 +231,33 @@ export function validateProgressionData(raw) {
     ? [...new Set(raw.readLetterIds.filter((id) => typeof id === 'string'))]
     : [];
 
+  let pendingDelivery = null;
+  if (
+    raw.pendingDelivery &&
+    typeof raw.pendingDelivery === 'object' &&
+    activeOrder &&
+    raw.pendingDelivery.orderId === activeOrder.id &&
+    raw.pendingDelivery.characterId === activeOrder.characterId &&
+    Array.isArray(raw.pendingDelivery.items) &&
+    raw.pendingDelivery.items.length > 0 &&
+    !deliveredSet.has(raw.pendingDelivery.orderId)
+  ) {
+    pendingDelivery = {
+      id: typeof raw.pendingDelivery.id === 'string' ? raw.pendingDelivery.id : `deliv_${activeOrder.id}`,
+      orderId: activeOrder.id,
+      characterId: activeOrder.characterId,
+      items: raw.pendingDelivery.items.slice(0, 30),
+      wrapping: typeof raw.pendingDelivery.wrapping === 'string' ? raw.pendingDelivery.wrapping : 'kraft',
+      ribbon: typeof raw.pendingDelivery.ribbon === 'string' ? raw.pendingDelivery.ribbon : 'white',
+      reservedFlowers:
+        raw.pendingDelivery.reservedFlowers && typeof raw.pendingDelivery.reservedFlowers === 'object'
+          ? raw.pendingDelivery.reservedFlowers
+          : {},
+      preparedAt:
+        typeof raw.pendingDelivery.preparedAt === 'number' ? raw.pendingDelivery.preparedAt : Date.now(),
+    };
+  }
+
   return {
     version: PROGRESSION_SAVE_VERSION,
     petals,
@@ -190,6 +273,21 @@ export function validateProgressionData(raw) {
     readLetterIds,
     hasSeenWelcomeLetter: Boolean(raw.hasSeenWelcomeLetter),
     seedCounter: replenished.nextSeedCounter,
+    unlockedSpecies,
+    unlockedTools,
+    equippedToolId,
+    unlockedWrappings,
+    unlockedRibbons,
+    purchaseHistory,
+    hasVisitedMarket: Boolean(raw.hasVisitedMarket),
+    ...(() => {
+      const safe = resolveSafeZoneSpawn(raw.currentZone, raw.currentSpawnKey);
+      return {
+        currentZone: safe.zoneId,
+        currentSpawnKey: safe.spawnKey,
+      };
+    })(),
+    pendingDelivery,
   };
 }
 
@@ -230,6 +328,16 @@ export function saveProgressionState(state, customStorage) {
       readLetterIds: state.readLetterIds,
       hasSeenWelcomeLetter: Boolean(state.hasSeenWelcomeLetter),
       seedCounter: state.seedCounter || 1,
+      unlockedSpecies: state.unlockedSpecies || [],
+      unlockedTools: state.unlockedTools || ['basic_can'],
+      equippedToolId: state.equippedToolId || 'basic_can',
+      unlockedWrappings: state.unlockedWrappings || [],
+      unlockedRibbons: state.unlockedRibbons || [],
+      purchaseHistory: state.purchaseHistory || [],
+      hasVisitedMarket: Boolean(state.hasVisitedMarket),
+      currentZone: state.currentZone || 'greenhouse',
+      currentSpawnKey: state.currentSpawnKey || 'default',
+      pendingDelivery: state.pendingDelivery || null,
     };
     storage.setItem(PROGRESSION_STORAGE_KEY, JSON.stringify(payload));
     return true;

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { addAffinityPoints } from '../features/characters/characterAffinity.js';
+import { MARKET_CATALOG } from '../features/market/marketCatalog.js';
 import { replenishAvailableOrders } from '../features/orders/orderGenerator.js';
 import { resolveOrderCompletionPayload } from '../features/orders/orderRewards.js';
 import { addPetals } from '../features/progression/economy.js';
@@ -18,6 +19,7 @@ export const useProgressionStore = create((set, get) => ({
   // Transient UI state (not persisted)
   pendingCompletion: null,
   isDelivering: false,
+  isPurchasing: false,
 
   markWelcomeSeen: () => {
     const state = get();
@@ -69,28 +71,32 @@ export const useProgressionStore = create((set, get) => ({
     const abandoned = state.activeOrder;
     // Return narrative order back to board so story is never lost; recurring can stay or replenish cleanly
     const restoredPool = [abandoned, ...state.availableOrders];
+
     const replenished = replenishAvailableOrders({
       existingOrders: restoredPool,
       activeOrder: null,
       completedChapterIds: state.completedChapterIds,
       playerLevel: state.level,
       seedCounter: state.seedCounter,
+      unlockedSpecies: state.unlockedSpecies,
     });
 
     const nextState = {
       ...state,
       activeOrder: null,
+      pendingDelivery: null,
       availableOrders: replenished.orders,
       seedCounter: replenished.nextSeedCounter,
     };
 
     set({
       activeOrder: null,
+      pendingDelivery: null,
       availableOrders: replenished.orders,
       seedCounter: replenished.nextSeedCounter,
     });
     saveProgressionState(nextState);
-    return { ok: true, abandonedOrder: abandoned };
+    return { ok: true, abandonedOrder: abandoned, refundedFlowers: state.pendingDelivery?.reservedFlowers || null };
   },
 
   /**
@@ -159,12 +165,34 @@ export const useProgressionStore = create((set, get) => ({
       }
     }
 
+    if (xpRes.leveledUp) {
+      const newlyUnlocked = MARKET_CATALOG.filter(
+        (p) => p.requiredLevel > xpRes.levelBefore && p.requiredLevel <= xpRes.levelAfter
+      );
+      if (newlyUnlocked.length > 0) {
+        const letterId = `amelia_unlock_lv_${xpRes.levelAfter}`;
+        if (!nextReceivedLetters.some((l) => l.id === letterId)) {
+          const names = newlyUnlocked.map((p) => p.name).join(', ');
+          nextReceivedLetters.push({
+            id: letterId,
+            characterId: 'amelia',
+            chapterId: null,
+            title: `Novedades de Nivel ${xpRes.levelAfter} en el Mercado`,
+            text: `¡Felicitaciones por alcanzar el Nivel ${xpRes.levelAfter} de florista! Ya habilité en mi Mercado Botánico: ${names}. Cuando gustes, pasa por la tienda para verlos.`,
+            expression: 'happy',
+            receivedAt: Date.now(),
+          });
+        }
+      }
+    }
+
     const replenished = replenishAvailableOrders({
       existingOrders: state.availableOrders,
       activeOrder: null,
       completedChapterIds: nextCompletedChapterIds,
       playerLevel: xpRes.levelAfter,
       seedCounter: state.seedCounter + 1,
+      unlockedSpecies: state.unlockedSpecies,
     });
 
     const completionSummary = {
@@ -196,6 +224,7 @@ export const useProgressionStore = create((set, get) => ({
       deliveredOrderIds: nextDeliveredIds,
       availableOrders: replenished.orders,
       activeOrder: null,
+      pendingDelivery: null,
       completedOrders: nextCompletedOrders,
       receivedLetters: nextReceivedLetters,
       seedCounter: replenished.nextSeedCounter,
@@ -210,6 +239,7 @@ export const useProgressionStore = create((set, get) => ({
       deliveredOrderIds: nextPersisted.deliveredOrderIds,
       availableOrders: nextPersisted.availableOrders,
       activeOrder: null,
+      pendingDelivery: null,
       completedOrders: nextPersisted.completedOrders,
       receivedLetters: nextPersisted.receivedLetters,
       seedCounter: nextPersisted.seedCounter,
@@ -221,7 +251,134 @@ export const useProgressionStore = create((set, get) => ({
     return { ok: true, completion: completionSummary };
   },
 
+  setPendingDelivery: (delivery) => {
+    const state = get();
+    const next = { ...state, pendingDelivery: delivery || null };
+    set({ pendingDelivery: delivery || null });
+    saveProgressionState(next);
+  },
+
+  clearPendingDelivery: () => {
+    const state = get();
+    const next = { ...state, pendingDelivery: null };
+    set({ pendingDelivery: null });
+    saveProgressionState(next);
+  },
+
   setDelivering: (flag) => set({ isDelivering: Boolean(flag) }),
+
+  setPurchasing: (flag) => set({ isPurchasing: Boolean(flag) }),
+
+  markMarketVisited: () => {
+    const state = get();
+    if (state.hasVisitedMarket) return;
+    const next = { ...state, hasVisitedMarket: true };
+    set({ hasVisitedMarket: true });
+    saveProgressionState(next);
+  },
+
+  setPersistedZone: (zoneId, spawnKey = 'default') => {
+    const state = get();
+    if (state.currentZone === zoneId && state.currentSpawnKey === spawnKey) return;
+    const next = { ...state, currentZone: zoneId, currentSpawnKey: spawnKey };
+    set({ currentZone: zoneId, currentSpawnKey: spawnKey });
+    saveProgressionState(next);
+  },
+
+  equipWateringTool: (toolId) => {
+    const state = get();
+    if (!state.unlockedTools.includes(toolId)) {
+      return { ok: false, reason: 'Aún no has adquirido esta regadera.' };
+    }
+    const next = { ...state, equippedToolId: toolId };
+    set({ equippedToolId: toolId });
+    saveProgressionState(next);
+    return { ok: true, equippedToolId: toolId };
+  },
+
+  /**
+   * Registra de forma atómica el descuento de Pétalos y el desbloqueo permanente.
+   * Llamar exclusivamente a través de `purchaseMarketProduct` en `marketService.js`.
+   */
+  commitMarketPurchase: (product) => {
+    const state = get();
+    if (!product || typeof product.price !== 'number' || product.price < 0) {
+      return { ok: false, reason: 'Producto inválido.' };
+    }
+    if (state.petals < product.price) {
+      return { ok: false, reason: 'No tienes suficientes Pétalos.' };
+    }
+
+    const petalsAfter = Math.max(0, state.petals - product.price);
+    const nextUnlockedSpecies = [...(state.unlockedSpecies || [])];
+    const nextUnlockedTools = [...(state.unlockedTools || ['basic_can'])];
+    let nextEquippedToolId = state.equippedToolId || 'basic_can';
+    const nextUnlockedWrappings = [...(state.unlockedWrappings || [])];
+    const nextUnlockedRibbons = [...(state.unlockedRibbons || [])];
+
+    if (product.unlockType === 'species') {
+      if (nextUnlockedSpecies.includes(product.targetId)) {
+        return { ok: false, reason: 'Ya desbloqueaste esta especie.' };
+      }
+      nextUnlockedSpecies.push(product.targetId);
+    } else if (product.unlockType === 'tool') {
+      if (nextUnlockedTools.includes(product.targetId)) {
+        return { ok: false, reason: 'Ya posees esta herramienta.' };
+      }
+      nextUnlockedTools.push(product.targetId);
+      nextEquippedToolId = product.targetId;
+    } else if (product.unlockType === 'wrapping') {
+      if (nextUnlockedWrappings.includes(product.targetId)) {
+        return { ok: false, reason: 'Ya posees este envoltorio.' };
+      }
+      nextUnlockedWrappings.push(product.targetId);
+    } else if (product.unlockType === 'ribbon') {
+      if (nextUnlockedRibbons.includes(product.targetId)) {
+        return { ok: false, reason: 'Ya posees esta cinta.' };
+      }
+      nextUnlockedRibbons.push(product.targetId);
+    }
+
+    const nextPurchaseHistory = [
+      ...(state.purchaseHistory || []),
+      {
+        productId: product.id,
+        name: product.name,
+        price: product.price,
+        purchasedAt: Date.now(),
+      },
+    ];
+
+    const nextPersisted = {
+      ...state,
+      petals: petalsAfter,
+      unlockedSpecies: nextUnlockedSpecies,
+      unlockedTools: nextUnlockedTools,
+      equippedToolId: nextEquippedToolId,
+      unlockedWrappings: nextUnlockedWrappings,
+      unlockedRibbons: nextUnlockedRibbons,
+      purchaseHistory: nextPurchaseHistory,
+    };
+
+    const saved = saveProgressionState(nextPersisted);
+    if (!saved && typeof window !== 'undefined' && window.localStorage) {
+      // Storage write failed; do not leave inconsistent unlock
+      return { ok: false, reason: 'No se pudo guardar la compra en el navegador.' };
+    }
+
+    set({
+      petals: petalsAfter,
+      unlockedSpecies: nextUnlockedSpecies,
+      unlockedTools: nextUnlockedTools,
+      equippedToolId: nextEquippedToolId,
+      unlockedWrappings: nextUnlockedWrappings,
+      unlockedRibbons: nextUnlockedRibbons,
+      purchaseHistory: nextPurchaseHistory,
+      isPurchasing: false,
+    });
+
+    return { ok: true, petalsAfter };
+  },
 
   clearPendingCompletion: () => set({ pendingCompletion: null }),
 
@@ -246,6 +403,7 @@ export const useProgressionStore = create((set, get) => ({
       ...fresh,
       pendingCompletion: null,
       isDelivering: false,
+      isPurchasing: false,
     });
   },
 }));

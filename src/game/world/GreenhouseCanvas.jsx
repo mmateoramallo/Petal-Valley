@@ -1,10 +1,21 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useGameStore } from '../../stores/useGameStore.js';
 import { InteractionRaycaster } from '../interactions/InteractionRaycaster.jsx';
 import { FirstPersonController } from '../player/FirstPersonController.jsx';
+import { HeldBouquet3D } from '../player/HeldBouquet3D.jsx';
 import { HeldWateringCan } from '../player/HeldWateringCan.jsx';
 import { GreenhouseScene } from './GreenhouseScene.jsx';
+
+const VillageGardenScene = lazy(() =>
+  import('./VillageGardenScene.jsx').then((m) => ({ default: m.VillageGardenScene }))
+);
+const BotanicalMarketScene = lazy(() =>
+  import('./BotanicalMarketScene.jsx').then((m) => ({ default: m.BotanicalMarketScene }))
+);
+const CollectionGardenScene = lazy(() =>
+  import('./CollectionGardenScene.jsx').then((m) => ({ default: m.CollectionGardenScene }))
+);
 
 function DevDiagnosticsProbe() {
   const { gl } = useThree();
@@ -40,6 +51,7 @@ function DevDiagnosticsProbe() {
 export function GreenhouseCanvas({ onCanvasReady }) {
   const getResolvedGraphics = useGameStore((s) => s.getResolvedGraphics);
   const isTabVisible = useGameStore((s) => s.isTabVisible);
+  const currentZone = useGameStore((s) => s.currentZone);
   const recordContextLoss = useGameStore((s) => s.recordContextLoss);
 
   const profile = getResolvedGraphics();
@@ -95,9 +107,17 @@ export function GreenhouseCanvas({ onCanvasReady }) {
           gl.domElement.addEventListener('webglcontextrestored', onContextRestored);
         }}
       >
-        <GreenhouseScene />
+        <Suspense fallback={null}>
+          {currentZone === 'greenhouse' && <GreenhouseScene />}
+          {currentZone === 'village_garden' && <VillageGardenScene />}
+          {currentZone === 'botanical_market' && <BotanicalMarketScene />}
+          {currentZone === 'collection_garden' && <CollectionGardenScene />}
+        </Suspense>
         <FirstPersonController />
-        <HeldWateringCan />
+        {(currentZone === 'greenhouse' || currentZone === 'collection_garden') && (
+          <HeldWateringCan />
+        )}
+        <HeldBouquet3D />
         <InteractionRaycaster />
         <DevDiagnosticsProbe />
       </Canvas>

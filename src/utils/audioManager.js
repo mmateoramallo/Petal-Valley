@@ -73,6 +73,7 @@ class CozyAudioManager {
     this.ambientTimer = null;
     this.noteIndex = 0;
     this.isPaused = false;
+    this.currentZone = 'greenhouse';
     this.lastResumeResult = 'none';
     this.lastError = null;
     this.listeners = new Set();
@@ -323,10 +324,54 @@ class CozyAudioManager {
       ) {
         return;
       }
-      if (Math.random() < 0.55) {
+      if (this.currentZone === 'village_garden') {
+        if (Math.random() < 0.72) this.playBirdChirp();
+        if (Math.random() < 0.45) this.playFountainDrop();
+      } else if (this.currentZone === 'botanical_market') {
+        // Calm warm indoor atmosphere with occasional soft breeze chime
+        if (Math.random() < 0.25) this.playSoftChime();
+      } else if (Math.random() < 0.55) {
         this.playBirdChirp();
       }
     }, 3400);
+  }
+
+  setZoneAmbience(zoneId = 'greenhouse') {
+    this.currentZone = zoneId;
+  }
+
+  playFountainDrop() {
+    if (!this.ctx || !this.ambientGain || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const env = this.ctx.createGain();
+    osc.type = 'sine';
+    const base = 760 + Math.random() * 240;
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.18, now + 0.12);
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.06, now + 0.02);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    osc.connect(env);
+    env.connect(this.ambientGain);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  }
+
+  playSoftChime() {
+    if (!this.ctx || !this.ambientGain || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const env = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1046.5, now);
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.05, now + 0.03);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+    osc.connect(env);
+    env.connect(this.ambientGain);
+    osc.start(now);
+    osc.stop(now + 0.48);
   }
 
   playMusicNote(freq) {
@@ -430,6 +475,27 @@ class CozyAudioManager {
         [587.33, 739.99, 880, 1174.66].forEach((f, idx) => {
           setTimeout(() => this.playSfxTone(f, 0.32, 'triangle', 0.2), idx * 95);
         });
+        break;
+      case 'marketBuy':
+        this.playSfxTone(659.25, 0.12, 'triangle', 0.2);
+        setTimeout(() => this.playSfxTone(880, 0.18, 'sine', 0.2), 75);
+        break;
+      case 'unlock':
+        [523.25, 659.25, 987.77, 1318.5].forEach((f, idx) => {
+          setTimeout(() => this.playSfxTone(f, 0.28, 'sine', 0.18), idx * 80);
+        });
+        break;
+      case 'doorTransition':
+        this.playSfxTone(320, 0.12, 'triangle', 0.14);
+        setTimeout(() => this.playSfxTone(440, 0.14, 'sine', 0.14), 70);
+        break;
+      case 'shopBell':
+        this.playSfxTone(1174.66, 0.28, 'sine', 0.16);
+        setTimeout(() => this.playSfxTone(1567.98, 0.36, 'sine', 0.14), 95);
+        break;
+      case 'npcGreet':
+        this.playSfxTone(493.88, 0.11, 'sine', 0.15);
+        setTimeout(() => this.playSfxTone(659.25, 0.16, 'triangle', 0.15), 75);
         break;
       case 'step':
         this.playSfxTone(145, 0.06, 'triangle', 0.07);

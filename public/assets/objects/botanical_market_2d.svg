@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 48" width="112" height="96" shape-rendering="crispEdges" role="img" aria-label="Mercado Botánico de Amelia">
+  <!-- Ground shadow -->
+  <rect x="4" y="42" width="48" height="4" fill="#2e1d10" opacity="0.28"/>
+  <!-- Wooden side posts -->
+  <rect x="6" y="12" width="4" height="31" fill="#6b4428"/>
+  <rect x="7" y="12" width="2" height="31" fill="#825534"/>
+  <rect x="46" y="12" width="4" height="31" fill="#6b4428"/>
+  <rect x="47" y="12" width="2" height="31" fill="#825534"/>
+  <!-- Cozy striped sage & cream awning -->
+  <rect x="3" y="4" width="50" height="9" fill="#5d8752"/>
+  <rect x="3" y="3" width="50" height="2" fill="#476b3e"/>
+  <rect x="10" y="4" width="6" height="9" fill="#f7eed9"/>
+  <rect x="22" y="4" width="6" height="9" fill="#f7eed9"/>
+  <rect x="34" y="4" width="6" height="9" fill="#f7eed9"/>
+  <rect x="46" y="4" width="6" height="9" fill="#f7eed9"/>
+  <!-- Scalloped awning trim -->
+  <rect x="3" y="13" width="50" height="2" fill="#476b3e"/>
+  <!-- Small wooden sign in awning center -->
+  <rect x="18" y="6" width="20" height="6" fill="#784d2d"/>
+  <rect x="19" y="7" width="18" height="4" fill="#fbf3e4"/>
+  <rect x="21" y="8" width="14" height="2" fill="#5d8752"/>
+  <!-- Main wooden market counter -->
+  <rect x="5" y="25" width="46" height="18" fill="#8c5c38"/>
+  <rect x="6" y="26" width="44" height="3" fill="#b37d52"/>
+  <rect x="7" y="30" width="42" height="11" fill="#754b2c"/>
+  <rect x="9" y="32" width="18" height="7" fill="#633e23"/>
+  <rect x="29" y="32" width="18" height="7" fill="#633e23"/>
+  <!-- Display items on counter: Seed packets (left) -->
+  <rect x="10" y="19" width="6" height="7" fill="#fbf3e4"/>
+  <rect x="11" y="21" width="4" height="3" fill="#f2a4b8"/>
+  <rect x="17" y="19" width="6" height="7" fill="#fbf3e4"/>
+  <rect x="18" y="21" width="4" height="3" fill="#7da8e3"/>
+  <!-- Copper watering can (center) -->
+  <rect x="25" y="19" width="7" height="7" fill="#c97b49"/>
+  <rect x="26" y="18" width="5" height="2" fill="#e8b44c"/>
+  <rect x="32" y="21" width="3" height="2" fill="#c97b49"/>
+  <rect x="34" y="19" width="2" height="2" fill="#f2cc72"/>
+  <!-- Paper rolls & silk ribbons (right) -->
+  <rect x="38" y="18" width="3" height="8" fill="#2c3d63"/>
+  <rect x="39" y="20" width="1" height="1" fill="#ffe082"/>
+  <rect x="42" y="19" width="3" height="7" fill="#e8f0e4"/>
+  <rect x="43" y="21" width="1" height="3" fill="#8ab082"/>
+  <!-- Tiny flower pot on front ledge -->
+  <rect x="11" y="37" width="6" height="5" fill="#c46a47"/>
+  <rect x="12" y="35" width="4" height="2" fill="#5d8752"/>
+  <rect x="13" y="34" width="2" height="2" fill="#f2a4b8"/>
+</svg>

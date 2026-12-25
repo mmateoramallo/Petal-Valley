@@ -79,10 +79,12 @@ export const FLOWER_COLOR_LABELS = {
   red: 'Rojo',
   coral: 'Coral',
   pink: 'Rosado',
+  pastel: 'Pastel',
   yellow: 'Amarillo',
   gold: 'Dorado',
   white: 'Blanco',
   purple: 'Violeta',
+  blue: 'Azul',
 };
 
 export const FLOWER_SPECIES = {
@@ -161,7 +163,132 @@ export const FLOWER_SPECIES = {
     colorTags: ['neutral', 'white'],
     description: 'Elegantes pétalos blancos en estrella con corazón dorado y aroma delicado.',
   },
+  peony: {
+    id: 'peony',
+    name: 'Peonía Rosa',
+    shortName: 'Peonía',
+    scientificName: 'Paeonia lactiflora',
+    color: '#f2a4b8',
+    accentColor: '#ffd9e4',
+    colorTags: ['warm', 'pink', 'pastel'],
+    unlockable: true,
+    description: 'Pétalos abundantes, superpuestos y aterciopelados en tono rosa pastel.',
+  },
+  hydrangea: {
+    id: 'hydrangea',
+    name: 'Hortensia Azul',
+    shortName: 'Hortensia',
+    scientificName: 'Hydrangea macrophylla',
+    color: '#7da8e3',
+    accentColor: '#b5a8eb',
+    colorTags: ['cool', 'blue', 'purple'],
+    unlockable: true,
+    description: 'Ramillete redondeado de pequeñas flores en azul sereno con destellos violetas.',
+  },
+  cosmos: {
+    id: 'cosmos',
+    name: 'Cosmos Rosado',
+    shortName: 'Cosmos',
+    scientificName: 'Cosmos bipinnatus',
+    color: '#f08ca8',
+    accentColor: '#ffe082',
+    colorTags: ['warm', 'pink', 'pastel'],
+    unlockable: true,
+    collectionZone: 'collection_garden',
+    description: 'Pétalos ligeros y sedosos que danzan con la brisa, símbolo de armonía y calma.',
+  },
+  gypsophila: {
+    id: 'gypsophila',
+    name: 'Gypsophila Blanca',
+    shortName: 'Gypsophila',
+    scientificName: 'Gypsophila paniculata',
+    color: '#fffdf7',
+    accentColor: '#dce6d2',
+    colorTags: ['neutral', 'white', 'pastel'],
+    unlockable: true,
+    isFiller: true,
+    collectionZone: 'collection_garden',
+    description: 'Nube etérea de diminutas flores blancas, ideal para dar aire y ligereza a cualquier ramo.',
+  },
+  iris: {
+    id: 'iris',
+    name: 'Iris Violeta',
+    shortName: 'Iris',
+    scientificName: 'Iris germanica',
+    color: '#6f4eb8',
+    accentColor: '#f2c64b',
+    colorTags: ['cool', 'purple', 'blue'],
+    unlockable: true,
+    collectionZone: 'collection_garden',
+    description: 'Pétalos arqueados en violeta profundo con un toque dorado, emblema de sabiduría y esperanza.',
+  },
+  dahlia: {
+    id: 'dahlia',
+    name: 'Dalia Coral',
+    shortName: 'Dalia',
+    scientificName: 'Dahlia pinnata',
+    color: '#eb6c54',
+    accentColor: '#f7b29c',
+    colorTags: ['warm', 'coral', 'pink'],
+    unlockable: true,
+    collectionZone: 'collection_garden',
+    description: 'Simetría geométrica de pétalos cálidos superpuestos que irradian energía y alegría.',
+  },
+  orchid: {
+    id: 'orchid',
+    name: 'Orquídea Violeta',
+    shortName: 'Orquídea',
+    scientificName: 'Phalaenopsis',
+    color: '#b06bd4',
+    accentColor: '#f7d4e8',
+    colorTags: ['cool', 'purple', 'pink'],
+    unlockable: true,
+    collectionZone: 'collection_garden',
+    description: 'Flor exótica de alas aterciopeladas y labelo delicado, símbolo de admiración serena.',
+  },
+  forget_me_not: {
+    id: 'forget_me_not',
+    name: 'Nomeolvides',
+    shortName: 'Nomeolvides',
+    scientificName: 'Myosotis sylvatica',
+    color: '#6ea8e8',
+    accentColor: '#ffe27a',
+    colorTags: ['cool', 'blue', 'pastel'],
+    unlockable: true,
+    isFiller: true,
+    collectionZone: 'collection_garden',
+    description: 'Pequeños racimos azul cielo con centro dorado, perfectos para acompañar recuerdos sinceros.',
+  },
+  midnight_rose: {
+    id: 'midnight_rose',
+    name: 'Rosa de Medianoche',
+    shortName: 'Rosa Nocturna',
+    scientificName: 'Rosa hybrida',
+    color: '#4a2348',
+    accentColor: '#a63a5b',
+    colorTags: ['cool', 'purple', 'red'],
+    unlockable: true,
+    collectionZone: 'collection_garden',
+    description: 'Pétalos oscuros de terciopelo púrpura y carmesí profundo para ramos misteriosos y elegantes.',
+  },
+  cherry_blossom: {
+    id: 'cherry_blossom',
+    name: 'Flor de Cerezo',
+    shortName: 'Cerezo',
+    scientificName: 'Prunus serrulata',
+    color: '#f7bfd0',
+    accentColor: '#fff0f5',
+    colorTags: ['warm', 'pink', 'pastel'],
+    unlockable: true,
+    isOrnamentalTree: true,
+    collectionZone: 'collection_garden',
+    description: 'Delicada ramita floral recolectada de un cerezo ornamental, símbolo de renovación y belleza fugaz.',
+  },
 };
+
+export const BASE_FLOWER_SPECIES_IDS = Object.values(FLOWER_SPECIES)
+  .filter((sp) => !sp.unlockable)
+  .map((sp) => sp.id);
 
 export const WRAPPING_OPTIONS = [
   { id: 'kraft', label: 'Papel Kraft', color: '#d8b68c', border: '#a37b4f' },
@@ -169,6 +296,30 @@ export const WRAPPING_OPTIONS = [
   { id: 'sage', label: 'Verde Salvia', color: '#a8c69f', border: '#6c9163' },
   { id: 'cream', label: 'Crema Lino', color: '#f5ead4', border: '#bfa982' },
   { id: 'lavender', label: 'Lila Pastel', color: '#d6c2ed', border: '#9577b8' },
+  {
+    id: 'vintage_floral',
+    label: 'Papel Floral Vintage',
+    color: '#f7ebd5',
+    border: '#b58d5e',
+    pattern: 'vintage_floral',
+    unlockable: true,
+  },
+  {
+    id: 'celestial',
+    label: 'Papel Celestial',
+    color: '#2c3d63',
+    border: '#1b2640',
+    pattern: 'celestial',
+    unlockable: true,
+  },
+  {
+    id: 'watercolor',
+    label: 'Acuarela Botánica',
+    color: '#e8f0e4',
+    border: '#7fa183',
+    pattern: 'watercolor',
+    unlockable: true,
+  },
 ];
 
 export const RIBBON_OPTIONS = [
@@ -177,6 +328,27 @@ export const RIBBON_OPTIONS = [
   { id: 'gold', label: 'Dorado', color: '#e5b14c' },
   { id: 'sage', label: 'Verde Bosque', color: '#567d4d' },
   { id: 'berry', label: 'Frambuesa', color: '#b83b5e' },
+  {
+    id: 'silk_sage',
+    label: 'Seda Verde Salvia',
+    color: '#8ab082',
+    sheen: '#c4dec0',
+    unlockable: true,
+  },
+  {
+    id: 'silk_lavender',
+    label: 'Seda Lavanda',
+    color: '#a88bd1',
+    sheen: '#ddd0f5',
+    unlockable: true,
+  },
+  {
+    id: 'silk_gold',
+    label: 'Seda Dorada',
+    color: '#e8b948',
+    sheen: '#fff0b3',
+    unlockable: true,
+  },
 ];
 
 export const GIFT_LIMITS = {
@@ -267,6 +439,46 @@ export const PLANTER_BEDS_CONFIG = [
 ];
 
 export const ORDER_BOARD_POSITION = [-2.95, 0, -4.7];
+export const BOTANICAL_MARKET_POSITION = [2.95, 0, -4.7];
+
+/**
+ * 4 accessible ceramic flower pots near the sunny entrance terrace (2 per unlockable species).
+ * Appear automatically once the player unlocks Peony or Hydrangea in the Botanical Market.
+ * Never move or replace any of the 38 original planter flowers.
+ */
+export const UNLOCKABLE_POTS_CONFIG = [
+  { id: 'pot-peony-1', species: 'peony', position: [-3.65, 0, 6.05], scale: 1.06 },
+  { id: 'pot-peony-2', species: 'peony', position: [-2.35, 0, 6.05], scale: 1.0 },
+  { id: 'pot-hydrangea-1', species: 'hydrangea', position: [2.35, 0, 6.05], scale: 1.06 },
+  { id: 'pot-hydrangea-2', species: 'hydrangea', position: [3.65, 0, 6.05], scale: 1.02 },
+];
+
+/**
+ * 16 estaciones de cultivo en el Jardín de Colección (`collection_garden`),
+ * 2 por cada especie desbloqueable de Fase 9 (incluyendo 2 pequeños cerezos ornamentales).
+ */
+export const COLLECTION_POTS_CONFIG = [
+  // West raised bed (Cosmos & Gypsophila)
+  { id: 'col-cosmos-1', species: 'cosmos', position: [-4.6, 0, -3.2], scale: 1.04 },
+  { id: 'col-cosmos-2', species: 'cosmos', position: [-3.3, 0, -3.2], scale: 1.0 },
+  { id: 'col-gypsophila-1', species: 'gypsophila', position: [-4.6, 0, -1.6], scale: 1.02 },
+  { id: 'col-gypsophila-2', species: 'gypsophila', position: [-3.3, 0, -1.6], scale: 0.98 },
+  // West-south bed (Iris & Dahlia)
+  { id: 'col-iris-1', species: 'iris', position: [-4.6, 0, 1.4], scale: 1.05 },
+  { id: 'col-iris-2', species: 'iris', position: [-3.3, 0, 1.4], scale: 1.0 },
+  { id: 'col-dahlia-1', species: 'dahlia', position: [-4.6, 0, 3.0], scale: 1.05 },
+  { id: 'col-dahlia-2', species: 'dahlia', position: [-3.3, 0, 3.0], scale: 1.0 },
+  // East raised bed (Orchid & Forget-me-not)
+  { id: 'col-orchid-1', species: 'orchid', position: [3.3, 0, -3.2], scale: 1.05 },
+  { id: 'col-orchid-2', species: 'orchid', position: [4.6, 0, -3.2], scale: 1.0 },
+  { id: 'col-forget_me_not-1', species: 'forget_me_not', position: [3.3, 0, -1.6], scale: 1.0 },
+  { id: 'col-forget_me_not-2', species: 'forget_me_not', position: [4.6, 0, -1.6], scale: 0.98 },
+  // East-south bed (Midnight Rose) & North Ornamental Cherry Trees
+  { id: 'col-midnight_rose-1', species: 'midnight_rose', position: [3.3, 0, 1.4], scale: 1.05 },
+  { id: 'col-midnight_rose-2', species: 'midnight_rose', position: [4.6, 0, 1.4], scale: 1.0 },
+  { id: 'col-cherry_blossom-1', species: 'cherry_blossom', position: [-2.2, 0, -5.3], scale: 1.15 },
+  { id: 'col-cherry_blossom-2', species: 'cherry_blossom', position: [2.2, 0, -5.3], scale: 1.15 },
+];
 
 export const WORLD_COLLIDERS = [
   { id: 'planter-left-1', minX: -4.1, maxX: -2.0, minZ: 3.1, maxZ: 5.1 },
@@ -285,6 +497,7 @@ export const WORLD_COLLIDERS = [
 
   { id: 'bouquet-table', minX: -1.35, maxX: 1.35, minZ: -5.3, maxZ: -4.1 },
   { id: 'order-board', minX: -3.65, maxX: -2.25, minZ: -5.05, maxZ: -4.35 },
+  { id: 'botanical-market', minX: 2.25, maxX: 3.65, minZ: -5.05, maxZ: -4.35 },
 
   { id: 'back-shelf-left', minX: -4.8, maxX: -2.5, minZ: -7.4, maxZ: -6.5 },
   { id: 'back-shelf-right', minX: 2.5, maxX: 4.8, minZ: -7.4, maxZ: -6.5 },

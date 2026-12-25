@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { resolveSafeZoneSpawn } from '../features/world/zoneCatalog.js';
 import {
   detectGraphicsCapabilities,
   resolveGraphicsProfile,
@@ -9,8 +10,13 @@ import {
   resolvePointerLockTransition,
   shouldPauseOnFocusLoss,
 } from '../utils/pointerLockManager.js';
+import { useProgressionStore } from './useProgressionStore.js';
 
 const initialCapabilities = detectGraphicsCapabilities();
+const initialZoneInfo = resolveSafeZoneSpawn(
+  useProgressionStore.getState().currentZone,
+  useProgressionStore.getState().currentSpawnKey
+);
 const prefersReducedMotion =
   typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -19,10 +25,17 @@ const prefersReducedMotion =
 export const useGameStore = create((set, get) => ({
   // 'start' | 'playing' | 'paused'
   gamePhase: 'start',
-  // 'none' | 'inventory' | 'bouquet' | 'audio' | 'orders' | 'journal' | 'order-complete'
+  // 'none' | 'inventory' | 'bouquet' | 'audio' | 'orders' | 'journal' | 'order-complete' | 'market' | 'npc-dialogue'
   activeModal: 'none',
   // 'gift' | 'order'
   bouquetContext: 'gift',
+  activeNpcId: null,
+  // Phase 8: Multi-zone world state
+  currentZone: initialZoneInfo.zoneId,
+  currentSpawnKey: initialZoneInfo.spawnKey,
+  zoneTransitionId: 0,
+  isZoneTransitioning: false,
+  zoneBanner: null, // { name, subtitle, timestamp }
   isPointerLocked: false,
   pointerLockError: null,
   showControlsHelp: !initialCapabilities.isTouch,
@@ -118,17 +131,91 @@ export const useGameStore = create((set, get) => ({
     })),
 
   enterGreenhouse: () =>
-    set((state) => ({
-      gamePhase: 'playing',
+    set((state) => {
+      const resolved = resolveSafeZoneSpawn(state.currentZone, state.currentSpawnKey);
+      return {
+        gamePhase: 'playing',
+        activeModal: 'none',
+        zoneBanner: {
+          name: resolved.zone.name,
+          subtitle: resolved.zone.subtitle,
+          timestamp: Date.now(),
+        },
+        interactionNotice: {
+          title: 'Bienvenido a Petal Valley',
+          message: state.isTouchMode
+            ? 'Usa el joystick izquierdo para caminar, toca o usa el botón de acción para regar, recolectar y explorar.'
+            : 'Recorre el invernadero con WASD, sal por la puerta sur al Jardín del Valle o interactúa con [E].',
+          timestamp: Date.now(),
+        },
+      };
+    }),
+
+  transitionToZone: (targetZoneId, spawnKey = 'default') => {
+    const state = get();
+    if (state.isZoneTransitioning) return false;
+    const resolved = resolveSafeZoneSpawn(targetZoneId, spawnKey);
+
+    gameInput.resetAllMovement();
+    const fadeDurationMs = state.reduceAnimations ? 0 : 150;
+
+    set({
+      isZoneTransitioning: fadeDurationMs > 0,
       activeModal: 'none',
-      interactionNotice: {
-        title: 'Bienvenido a Petal Valley',
-        message: state.isTouchMode
-          ? 'Usa el joystick izquierdo para caminar, toca o usa el botón de acción para regar y recolectar.'
-          : 'Recorre el invernadero con WASD, recoge la regadera en el estante derecho y cuida las flores con [E].',
-        timestamp: Date.now(),
-      },
-    })),
+      activeNpcId: null,
+      hoveredInteractable: null,
+      interactionNotice: null,
+      gamePhase: 'playing',
+    });
+
+    const applyZone = () => {
+      useProgressionStore
+        .getState()
+        .setPersistedZone(resolved.zoneId, resolved.spawnKey);
+
+      set((prev) => ({
+        currentZone: resolved.zoneId,
+        currentSpawnKey: resolved.spawnKey,
+        zoneTransitionId: prev.zoneTransitionId + 1,
+        hoveredInteractable: null,
+        zoneBanner: {
+          name: resolved.zone.name,
+          subtitle: resolved.zone.subtitle,
+          timestamp: Date.now(),
+        },
+      }));
+
+      if (fadeDurationMs > 0) {
+        setTimeout(() => {
+          set({ isZoneTransitioning: false });
+        }, 170);
+      } else {
+        set({ isZoneTransitioning: false });
+      }
+    };
+
+    if (fadeDurationMs > 0) {
+      setTimeout(applyZone, fadeDurationMs);
+    } else {
+      applyZone();
+    }
+
+    return true;
+  },
+
+  clearZoneBanner: () => set({ zoneBanner: null }),
+
+  openNpcDialogue: (npcId) => {
+    exitPointerLockSafe();
+    gameInput.resetAllMovement();
+    set({
+      activeModal: 'npc-dialogue',
+      activeNpcId: npcId,
+      isPointerLocked: false,
+      pointerLockError: null,
+      hoveredInteractable: null,
+    });
+  },
 
   setPointerLocked: (locked) => {
     const state = get();
@@ -236,7 +323,7 @@ export const useGameStore = create((set, get) => ({
   setBouquetContext: (context) =>
     set({ bouquetContext: context === 'order' ? 'order' : 'gift' }),
 
-  closeModal: () => set({ activeModal: 'none', pointerLockError: null }),
+  closeModal: () => set({ activeModal: 'none', activeNpcId: null, pointerLockError: null }),
 
   toggleControlsHelp: () =>
     set((state) => ({ showControlsHelp: !state.showControlsHelp })),

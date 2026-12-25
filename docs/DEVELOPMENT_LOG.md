@@ -68,3 +68,38 @@
 - **Restauración de raycasting y recuperación (`InteractionRaycaster.jsx`, `FirstPersonController.jsx`, `GameHUD.jsx`)**: limpieza inmediata de objetivos al perder foco/pausar, recálculo instantáneo al reanudar, respaldo de `Escape` cuando está desbloqueado y aviso discreto en HUD para retomar la cámara con un clic.
 - **Menú de Pausa (`PauseMenu.jsx`)**: nueva tarjeta compacta debajo del título con saldo real de **Pétalos** (`useProgressionStore`), nivel, título de florista y barra de experiencia (con indicador especial en nivel máximo) más scroll interno responsive.
 - **Pruebas**: 18 archivos, 63 pruebas aprobadas (`npm test`) y `npm run build` exitoso.
+
+
+## 2026-12-25 — Fase 7 (Mercado Botánico, nuevas especies, herramientas y papelería)
+
+### Implementado
+- **Amelia y Mercado Botánico (7A)**: Nueva habitante comerciante (`amelia`) con 3 retratos pixel art SVG, puesto físico 2D/3D en `X = +2.95, Z = -4.70` simétrico al tablón de cartas, interfaz compartida `BotanicalMarketModal.jsx`, confirmación de compra `PurchaseConfirmation.jsx` y servicio seguro `marketService.js`.
+- **Peonía Rosa y Hortensia Azul (7B)**: Especies `peony` (índice `8`) y `hydrangea` (índice `9`) con arte completo (3D, 2D, iconos, ilustraciones botánicas y `GiftView`), 4 macetas desbloqueables junto a la entrada sin tocar las 38 plantas originales e integración segura en encargos recurrentes (solo cuando están desbloqueadas).
+- **Herramientas mejoradas (7C)**: `copper_can` (3 plantas) y `botanical_can` (5 plantas) con lógica compartida 2D/3D (`wateringToolLogic.js`), representación visual en primera persona/2D y selector de regaderas en `InventoryModal.jsx`.
+- **Papelería exclusiva (7D)**: Envoltorios `vintage_floral`, `celestial` y `watercolor` con patrones SVG reales + cintas de seda `silk_sage`, `silk_lavender` y `silk_gold`, visibles para cualquier destinatario en `GiftView.jsx`.
+- **Pruebas y documentación (7E)**: 20 archivos / 73 pruebas aprobadas (`npm test`), `npm run build` exitoso (`2.42s`) y documentación completa (`MARKET.md`, `TOOLS.md`, `DEPLOYMENT.md` con Cloudflare Workers Static Assets).
+
+
+## 2026-12-25 — Fase 8.1A y 8.1B (Corrección artística: anclaje de Amelia, cielo azul, árboles frondosos y fachadas)
+
+### Diagnóstico y correcciones
+- **Causa raíz de Amelia flotando**: `<Interactable position={[0, 1.15, 0.35]}>` en `AmeliaNPC3D.jsx` envolvía todos los meshes hijos en un `<group position={[0, 1.15, 0.35]}>`, elevando sus pies `+1.15 m` por encima del suelo. Se creó el rig reutilizable `StylizedNpc3D.jsx` con `<Interactable position={[0, 0, 0]}>`, zapatos anclados exactamente en `y = 0.00`, cuerpo volumétrico (hombros, cilindros articulados, gafas redondas, accesorio floral y delantal salvia) oculto naturalmente bajo el mostrador (`0.95 m`) y 4 estados de animación reales (`idle`, `working`, `greeting`, `talking`) tanto en 3D como en 2D (`ameliaSpritesheet.js`).
+- **Causa raíz del cielo blanco**: `<color attach="background" />` estaba dentro de un `<group>` en lugar de la raíz de la escena (`<>`), dejando `scene.background = null`. Se corrigió usando Fragment raíz + `ValleySkyHorizon.jsx` (cielo azul `#8ec8ed`, colinas verdes lejanas y nubes estilizadas).
+- **Árboles frondosos (`ValleyTrees.jsx`)**: 3 variantes volumétricas sólidas (`lush`, `garden`, `blossom`) con troncos cónicos, ramas conectadas y 4–6 masas de follaje superpuestas sin hojas flotantes.
+- **Fachadas, fuente e interior**: fachada del invernadero con zócalo de piedra, profundidad vegetal tras cristales tintados, montantes de madera, faroles y cartel *Petal Valley*; fachada e interior del Mercado Botánico enriquecidos con ventanas divididas, cortinas, estantes y frascos; fuente central escalonada con ondas y gotas animadas.
+- **Pruebas**: 22 archivos, 78 pruebas aprobadas (`npm test`) y `npm run build` exitoso. En espera de aprobación visual antes de replicar el rig a los 5 habitantes (Fase 8C).
+
+
+## Fase 8C / 8D / 8E — Finalización de «Un valle vivo»
+- **Señalización física real (2D y 3D)**: `src/game/materials/signTextures.js` genera placas de madera con texto real (`← Invernadero`, `Mercado Botánico →`, `Petal Valley`, `Mercado Botánico`, `Mercado de Amelia`) en `VillageGardenScene.jsx` y `BotanicalMarketScene.jsx`, con equivalente nítido en `src/game2d/zoneRenderers2D.js`.
+- **Habitantes físicos 3D y 2D**: `src/features/npcs/npcAppearance.js`, `src/features/npcs/npcBehavior.js`, `src/game/objects/ValleyResidents3D.jsx`, extensión de `StylizedNpc3D.jsx` (piernas articuladas, accesorios individuales, enfriamiento de saludo, pies en `y = 0.00`) y `src/game2d/residentSpritesheet.js` integrado en `Greenhouse2DView.jsx` y `world2dInteractions.js`.
+- **Conversaciones y encargos presenciales**: `NpcDialogueModal.jsx` admite a Amelia y a los 5 vecinos con opciones dinámicas (consultar/aceptar encargo exacto del tablón, entregar ramo preparado, conversar, ver progreso y despedirse).
+- **Reserva, transporte y entrega física de ramos**: `orderService.js` (`prepareBouquetForPhysicalDelivery`, `cancelPendingPhysicalDelivery`, `deliverPendingBouquetInPerson`), persistencia de `pendingDelivery` en `progressionStorage.js`, devolución de flores en `useGardenStore.js`, opción **«🚶 Llevar en persona»** en `BouquetModal.jsx`, gestión/cancelación en `OrderBoardModal.jsx`, y ramo transportado en `HeldBouquet3D.jsx` (3D) y `Greenhouse2DView.jsx` (2D).
+- **Pulido y pruebas**: limpieza de `interactionNotice` al cambiar de zona, insignia de entrega pendiente y ubicación del cliente en HUD 2D/3D y Diario, SFX `npcGreet`, nueva suite `src/features/npcs/npcsAndDelivery.test.js`. Resultado final: **23 archivos / 85 pruebas aprobadas** y `vite build` limpio en `2.40s`.
+
+
+## Fase 8.3 & Fase 9 (9A–9E) — Unificación de personajes, 18 especies y Jardín de Colección
+- **Cierre 8.3**: `StylizedNpc3D.jsx` unificado con las proporciones compactas cozy de `AmeliaPilot3D.jsx` (~1.44 m, cabeza expresiva, rodillas y codos articulados, parpadeo y accesorios únicos por vecino). `npcBehavior.js` garantiza separación física `>= 0.72 m`, `findSafeNavPath` devuelve `[]` si no existe camino conectado, `ValleyResidents3D.jsx` limpia `allRuntimesRef` al desmontar, y `reduceAnimations` conserva una caminata básica sin deslizamientos. Galería `?debug=npcs` protegida bajo `import.meta.env.DEV`.
+- **9A (18 especies)**: Añadidas `cosmos`, `gypsophila`, `iris`, `dahlia`, `orchid`, `forget_me_not`, `midnight_rose` y `cherry_blossom` al final de `FLOWER_SPECIES` (índices `10..17`), con texturas 3D (`pixelTextures.js`), cerezos ornamentales 3D (`PixelFlower.jsx`), sprites 2D (`pixelSprites2D.js`), iconos (`PixelFlowerIcon.jsx`) e ilustraciones (`FloralIllustration.jsx`).
+- **9B (Jardín de Colección)**: Nueva zona `collection_garden` en `zoneCatalog.js`, `CollectionGardenScene.jsx` (3D), `renderCollectionGarden2D` en `zoneRenderers2D.js`, `world2dInteractions.js` y `Greenhouse2DView.jsx`, accesible desde el arco sur de `village_garden`.
+- **9C / 9D / 9E**: Filtros en `BotanicalMarketModal.jsx`, ubicación de cultivo en `MarketProductCard.jsx`, cartas automáticas de Amelia al subir de nivel en `useProgressionStore.js`, Herbario en `JournalModal.jsx`, nueva suite `collectionExpansion.test.js`. Resultado: **24 archivos / 92 pruebas aprobadas** y `vite build` limpio en `2.39s`.

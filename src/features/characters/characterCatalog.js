@@ -149,14 +149,55 @@ export const CHARACTER_CATALOG = {
   },
 };
 
+export const AMELIA_CHARACTER = {
+  id: 'amelia',
+  name: 'Amelia',
+  epithet: 'Comerciante botánica',
+  isMerchant: true,
+  personality: ['Curiosa', 'Entusiasta', 'Emprendedora', 'Amable'],
+  bio: 'Amelia recorrió numerosos pueblos recopilando semillas poco comunes, herramientas artesanales y papeles botánicos. Regresó a Petal Valley, donde conoce a Arthur desde hace años, con la ilusión de ver florecer nuevamente las tradiciones del invernadero.',
+  writingStyle: 'Cálido, entusiasta y cercano, con historias de sus viajes y pasión por la botánica.',
+  favoriteFlowers: ['peony', 'hydrangea', 'lavender'],
+  accentColor: '#5d8752',
+  sealColor: '#4c7342',
+  paperTint: '#f5f8f0',
+  portraits: buildPortraitMap('amelia'),
+  dialogues: {
+    firstVisit:
+      'Arthur me contó que estás haciendo un trabajo maravilloso con el invernadero. Tengo algunas semillas que traje de mis viajes. Quizás podamos hacer crecer algo especial juntos.',
+    returning: [
+      '¡Qué alegría verte por el puesto! Mira con calma las semillas, regaderas y papeles que tengo hoy.',
+      'El invernadero se ve cada vez más vivo. ¿Buscas alguna semilla nueva o un detalle especial para tus ramos?',
+      'Pasaba a ordenar los sobres de semillas justo cuando llegaste. Todo lo que adquieras aquí será tuyo para siempre.',
+    ],
+    buySeed:
+      '¡Excelente elección! Ya preparé dos macetas soleadas junto a la entrada del invernadero para que broten de inmediato.',
+    buyTool:
+      '¡Esta regadera te va a encantar! Notarás lo cómodo que es hidratar varias plantas cercanas con un solo gesto.',
+    buyStationery:
+      'Qué buen ojo tienes para el detalle. Ya dejé este nuevo material disponible en tu Taller Botánico.',
+    lockedLevel:
+      'Todavía reservo este artículo para cuando ganes un poco más de experiencia como florista. ¡Con un par de encargos más lo tendrás listo!',
+    insufficientPetals:
+      'Aún te faltan algunos Pétalos para esto, pero no hay apuro: las cartas del tablón siempre traen buenas recompensas.',
+    levelCongrats:
+      '¡Felicitaciones por subir de nivel! Ahora tienes acceso a nuevos tesoros botánicos en el puesto.',
+  },
+};
+
 export const CHARACTER_IDS = Object.keys(CHARACTER_CATALOG);
 
 export function getCharacterById(characterId) {
+  if (characterId === 'amelia') return AMELIA_CHARACTER;
   return CHARACTER_CATALOG[characterId] || null;
 }
 
 export function getAllCharacters() {
   return CHARACTER_IDS.map((id) => CHARACTER_CATALOG[id]);
+}
+
+export function getAllValleyResidents() {
+  return [...getAllCharacters(), AMELIA_CHARACTER];
 }
 
 export function getCharacterPortrait(characterId, expression = PORTRAIT_ASSET_CONFIG.defaultExpression) {
